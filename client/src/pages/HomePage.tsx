@@ -3,8 +3,6 @@ import { SITE_CONFIG } from '@/data/siteConfig';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { MentorSection } from '@/components/sections/MentorSection';
-import { PyqSpotlightSection } from '@/components/sections/PyqSpotlightSection';
-import { StorePreviewSection } from '@/components/sections/StorePreviewSection';
 
 export const HomePage: React.FC = () => {
   useDocumentTitle({
@@ -37,8 +35,6 @@ export const HomePage: React.FC = () => {
 
       <HeroSection />
       <MentorSection compact showCta />
-      <PyqSpotlightSection />
-      <StorePreviewSection />
     </>
   );
 };
