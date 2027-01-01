@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import { connectDatabase } from '../config/db.js';
 import { env } from '../config/env.js';
 import { PyqArchiveQuestion } from '../models/PyqArchiveQuestion.js';
+import { PyqFigure } from '../models/PyqFigure.js';
 import { IPyqLanguageContent, PyqQuestion } from '../models/PyqQuestion.js';
 
 interface RawBankRecord {
@@ -70,6 +71,8 @@ export interface ImportSummary {
     bilingualModified: number;
     archiveUpserted: number;
     archiveModified: number;
+    figuresUpserted: number;
+    figuresModified: number;
   };
 }
 
@@ -219,6 +222,7 @@ export const runPyqImport = async (options: { dryRun: boolean }): Promise<Import
   await connectDatabase();
   await PyqQuestion.syncIndexes();
   await PyqArchiveQuestion.syncIndexes();
+  await PyqFigure.syncIndexes();
 
   const bilingualOps = rows.map((row) => ({
     updateOne: {
@@ -268,14 +272,38 @@ export const runPyqImport = async (options: { dryRun: boolean }): Promise<Import
     },
   }));
 
+  const figureOps = Array.from(figuresSet).map((figName) => {
+    const ext = figName.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    const buf = fs.readFileSync(path.join(figuresDir, figName));
+    return {
+      updateOne: {
+        filter: { filename: figName },
+        update: {
+          $set: {
+            contentType: ext,
+            data: buf,
+            sizeBytes: buf.length,
+          },
+          $setOnInsert: {
+            filename: figName,
+          },
+        },
+        upsert: true,
+      },
+    };
+  });
+
   const bilingualRes = await PyqQuestion.bulkWrite(bilingualOps, { ordered: false });
   const archiveRes = await PyqArchiveQuestion.bulkWrite(archiveOps, { ordered: false });
+  const figureRes = await PyqFigure.bulkWrite(figureOps, { ordered: false });
 
   summary.dbWrites = {
     bilingualUpserted: bilingualRes.upsertedCount,
     bilingualModified: bilingualRes.modifiedCount,
     archiveUpserted: archiveRes.upsertedCount,
     archiveModified: archiveRes.modifiedCount,
+    figuresUpserted: figureRes.upsertedCount,
+    figuresModified: figureRes.modifiedCount,
   };
 
   return summary;

@@ -3,14 +3,12 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowRight, ChevronDown } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/siteConfig';
 import { RankAstraLogo } from '@/components/common/RankAstraLogo';
-import { useEnquiryModal } from '@/hooks/useEnquiryModal';
 
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const { openEnquiryModal } = useEnquiryModal();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const hoverOpenedRef = useRef<boolean>(false);
 
@@ -188,16 +186,15 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Right: Primary Gold CTA + Mobile Hamburger */}
+        {/* Right: Direct Mentorship CTA + Mobile Hamburger */}
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openEnquiryModal('edge', 'navbar')}
+          <Link
+            to="/mentorship/enroll"
             className="hidden sm:inline-flex min-h-[44px] whitespace-nowrap items-center gap-1.5 rounded-xl bg-[#C9972B] px-3.5 py-2.5 text-xs font-semibold text-[#071D3B] shadow-sm transition hover:bg-[#B88821] focus-visible:outline-2 xl:px-4 xl:text-sm"
           >
             <span>Get Mentorship</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -278,17 +275,14 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="mt-3 border-t border-[#071D3B]/10 pt-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openEnquiryModal('edge', 'mobile-navbar');
-                }}
+              <Link
+                to="/mentorship/enroll"
+                onClick={() => setMobileOpen(false)}
                 className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#C9972B] px-5 py-3 text-sm font-semibold text-[#071D3B] transition hover:bg-[#B88821]"
               >
                 <span>Get Mentorship</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </nav>
         </div>

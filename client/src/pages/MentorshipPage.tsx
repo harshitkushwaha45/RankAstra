@@ -1,13 +1,11 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { useEnquiryModal } from '@/hooks/useEnquiryModal';
 import { PricingSection } from '@/components/sections/PricingSection';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 export const MentorshipPage: React.FC = () => {
-  const { openEnquiryModal } = useEnquiryModal();
-
   useDocumentTitle({
     title: 'UPSC & State PCS Mentorship Programs',
     description:
@@ -82,14 +80,13 @@ export const MentorshipPage: React.FC = () => {
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => openEnquiryModal(track.plan, 'mentorship-tracks')}
+                <Link
+                  to={`/mentorship/enroll?plan=${track.plan}`}
                   className="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#071D3B] bg-[#071D3B] px-4 py-2.5 text-sm font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950]"
                 >
-                  <span>Enquire for {track.recommendedName}</span>
+                  <span>Join {track.recommendedName}</span>
                   <ArrowRight className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
-                </button>
+                </Link>
               </div>
             ))}
           </div>

@@ -4,8 +4,12 @@ export type PlanSlug = 'foundation' | 'edge' | 'pinnacle';
 export type PreparationLevel = 'Beginner' | 'Prelims Stage' | 'Mains Stage' | 'Interview Stage' | 'Working Professional' | 'College Student';
 export type PreferredLanguage = 'English' | 'Hindi' | 'Bilingual (Hindi & English)';
 export type EnquiryStatus = 'new' | 'reviewed' | 'contacted' | 'archived';
+export type SubmissionType = 'enquiry' | 'direct-enrollment';
 
 export interface IEnquiry extends Document {
+  submissionType: SubmissionType;
+  transactionRef: string;
+  amountInr: number;
   fullName: string;
   email: string;
   mobile: string;
@@ -99,6 +103,24 @@ const enquirySchema = new Schema<IEnquiry>(
       trim: true,
       maxlength: 120,
       default: 'website',
+    },
+    submissionType: {
+      type: String,
+      enum: ['enquiry', 'direct-enrollment'],
+      default: 'enquiry',
+      index: true,
+    },
+    transactionRef: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 80,
+      default: '',
+      index: true,
+    },
+    amountInr: {
+      type: Number,
+      default: 0,
     },
     submissionFingerprint: {
       type: String,

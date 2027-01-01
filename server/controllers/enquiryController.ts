@@ -10,6 +10,12 @@ const PLAN_LABELS: Record<'foundation' | 'edge' | 'pinnacle', string> = {
   pinnacle: 'RankAstra Pinnacle (₹14,999 / 6 Months)',
 };
 
+const PLAN_PRICES: Record<'foundation' | 'edge' | 'pinnacle', number> = {
+  foundation: 999,
+  edge: 2499,
+  pinnacle: 14999,
+};
+
 export const enquirySchema = z.object({
   fullName: z
     .string()
@@ -53,6 +59,8 @@ export const enquirySchema = z.object({
     .max(1500, 'Message cannot exceed 1500 characters.')
     .optional()
     .default(''),
+  submissionType: z.enum(['enquiry', 'direct-enrollment']).optional().default('enquiry'),
+  transactionRef: z.string().trim().max(80).optional().default(''),
   consentAccepted: z.literal(true, {
     errorMap: () => ({ message: 'Please confirm your consent so we can respond to your mentorship enquiry.' }),
   }),
@@ -87,12 +95,42 @@ export const createEnquiry = async (req: Request, res: Response, next: NextFunct
       }
     }
 
-    // 3. Duplicate submission prevention (email + normalized mobile + plan within 15 minutes)
+    const isDirectEnrollment = payload.submissionType === 'direct-enrollment';
+    const normalizedUtr = (payload.transactionRef || '').trim().toUpperCase();
+
+    if (isDirectEnrollment && normalizedUtr.length < 6) {
+      throw new AppError(
+        'Please enter your valid UPI Transaction Reference / UTR (at least 6 characters).',
+        400,
+        'VALIDATION_ERROR'
+      );
+    }
+
+    if (isDirectEnrollment && normalizedUtr) {
+      const existingPaid = await Enquiry.findOne({
+        submissionType: 'direct-enrollment',
+        transactionRef: normalizedUtr,
+      })
+        .select('_id')
+        .lean();
+
+      if (existingPaid) {
+        throw new AppError(
+          'This UPI Transaction Reference / UTR has already been submitted.',
+          409,
+          'DUPLICATE_TRANSACTION'
+        );
+      }
+    }
+
+    const amountInr = isDirectEnrollment ? PLAN_PRICES[payload.selectedPlan] : 0;
+
+    // 3. Duplicate submission prevention (email + normalized mobile + plan + type within 15 minutes)
     const normalizedEmail = payload.email.toLowerCase();
     const normalizedDigits = payload.mobile.replace(/\D/g, '').slice(-10);
     const fingerprint = crypto
       .createHash('sha256')
-      .update(`${normalizedEmail}|${normalizedDigits}|${payload.selectedPlan}`)
+      .update(`${normalizedEmail}|${normalizedDigits}|${payload.selectedPlan}|${payload.submissionType}`)
       .digest('hex');
 
     const cutoffDate = new Date(Date.now() - DUPLICATE_WINDOW_MS);
@@ -105,13 +143,16 @@ export const createEnquiry = async (req: Request, res: Response, next: NextFunct
 
     if (recentDuplicate) {
       throw new AppError(
-        `Your enquiry for ${recentDuplicate.selectedPlanName} was already received recently. To prevent duplicate entries, please allow 15 minutes before submitting the same enquiry again.`,
+        `Your request for ${recentDuplicate.selectedPlanName} was already received recently. To prevent duplicate entries, please allow 15 minutes before submitting the same request again.`,
         409,
         'DUPLICATE_ENQUIRY'
       );
     }
 
     const enquiry = await Enquiry.create({
+      submissionType: payload.submissionType,
+      transactionRef: normalizedUtr,
+      amountInr,
       fullName: payload.fullName,
       email: normalizedEmail,
       mobile: payload.mobile,
@@ -129,10 +170,14 @@ export const createEnquiry = async (req: Request, res: Response, next: NextFunct
 
     res.status(201).json({
       success: true,
-      message:
-        'Thank you for your mentorship enquiry. Your details have been recorded securely and will be reviewed shortly.',
+      message: isDirectEnrollment
+        ? 'Thank you for joining RankAstra Mentorship. Your enrollment and transaction reference have been recorded.'
+        : 'Thank you for your mentorship enquiry. Your details have been recorded securely and will be reviewed shortly.',
       data: {
         referenceId: enquiry._id.toString().slice(-8).toUpperCase(),
+        submissionType: enquiry.submissionType,
+        transactionRef: enquiry.transactionRef || undefined,
+        amountInr: enquiry.amountInr || undefined,
         fullName: enquiry.fullName,
         selectedPlan: enquiry.selectedPlan,
         selectedPlanName: enquiry.selectedPlanName,

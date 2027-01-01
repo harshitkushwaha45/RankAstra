@@ -76,6 +76,9 @@ export interface TestimonialData {
 
 export interface EnquiryResponseData {
   referenceId: string;
+  submissionType?: 'enquiry' | 'direct-enrollment';
+  transactionRef?: string;
+  amountInr?: number;
   fullName: string;
   selectedPlan: PlanSlug;
   selectedPlanName: string;

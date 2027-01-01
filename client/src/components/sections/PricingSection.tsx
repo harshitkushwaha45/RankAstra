@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, Crown, ArrowRight, Compass, Sparkles } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/siteConfig';
 import { api } from '@/services/api';
 import { MentorshipPlanData } from '@/types';
 import { formatInr } from '@/utils/formatters';
-import { useEnquiryModal } from '@/hooks/useEnquiryModal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { MotionReveal } from '@/components/ui/MotionReveal';
 
@@ -20,7 +20,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   hideHeading = false,
 }) => {
   const [plans, setPlans] = useState<MentorshipPlanData[]>(SITE_CONFIG.plans);
-  const { openEnquiryModal } = useEnquiryModal();
 
   useEffect(() => {
     let active = true;
@@ -189,14 +188,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
                   {/* Aligned Bottom CTA */}
                   <div className="mt-6">
-                    <button
-                      type="button"
-                      onClick={() => openEnquiryModal(plan.slug, sourcePage)}
+                    <Link
+                      to={`/mentorship/enroll?plan=${plan.slug}&from=${encodeURIComponent(sourcePage)}`}
                       className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition ${ctaStyles}`}
                     >
                       <span>{plan.ctaLabel}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    </Link>
                   </div>
                 </article>
               </MotionReveal>
@@ -269,34 +267,37 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   <tfoot>
                     <tr className="border-t border-[#071D3B]/10 bg-[#F4F7FB]">
                       <td className="sticky left-0 z-10 bg-[#F4F7FB] px-4 py-4 text-xs font-medium text-[#596579] shadow-[2px_0_6px_-4px_rgba(7,29,59,0.16)] sm:px-5">
-                        Select any plan to auto-populate the enquiry form.
+                        Select any plan to proceed to mentorship enrollment.
                       </td>
                       <td className="px-4 py-4 sm:px-5">
-                        <button
-                          type="button"
-                          onClick={() => openEnquiryModal('foundation', `${sourcePage}-comparison`)}
-                          className="min-h-[44px] whitespace-nowrap rounded-xl border border-[#071D3B]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#071D3B] transition hover:border-[#071D3B]"
+                        <Link
+                          to={`/mentorship/enroll?plan=foundation&from=${encodeURIComponent(
+                            `${sourcePage}-comparison`
+                          )}`}
+                          className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl border border-[#071D3B]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#071D3B] transition hover:border-[#071D3B]"
                         >
                           Choose Foundation
-                        </button>
+                        </Link>
                       </td>
                       <td className="bg-[#FDF8EC] px-4 py-4 sm:px-5">
-                        <button
-                          type="button"
-                          onClick={() => openEnquiryModal('edge', `${sourcePage}-comparison`)}
-                          className="min-h-[44px] whitespace-nowrap rounded-xl bg-[#C9972B] px-3.5 py-2 text-xs font-semibold text-[#071D3B] transition hover:bg-[#B88821]"
+                        <Link
+                          to={`/mentorship/enroll?plan=edge&from=${encodeURIComponent(
+                            `${sourcePage}-comparison`
+                          )}`}
+                          className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl bg-[#C9972B] px-3.5 py-2 text-xs font-semibold text-[#071D3B] transition hover:bg-[#B88821]"
                         >
                           Choose Edge
-                        </button>
+                        </Link>
                       </td>
                       <td className="px-4 py-4 sm:px-5">
-                        <button
-                          type="button"
-                          onClick={() => openEnquiryModal('pinnacle', `${sourcePage}-comparison`)}
-                          className="min-h-[44px] whitespace-nowrap rounded-xl bg-[#071D3B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950]"
+                        <Link
+                          to={`/mentorship/enroll?plan=pinnacle&from=${encodeURIComponent(
+                            `${sourcePage}-comparison`
+                          )}`}
+                          className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-xl bg-[#071D3B] px-3.5 py-2 text-xs font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950]"
                         >
                           Choose Pinnacle
-                        </button>
+                        </Link>
                       </td>
                     </tr>
                   </tfoot>

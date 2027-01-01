@@ -83,6 +83,8 @@ export interface EnquiryInputPayload {
   preparationLevel: string;
   preferredLanguage: string;
   selectedPlan: PlanSlug;
+  submissionType?: 'enquiry' | 'direct-enrollment';
+  transactionRef?: string;
   message?: string;
   consentAccepted: boolean;
   sourcePage?: string;

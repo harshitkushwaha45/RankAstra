@@ -10,6 +10,9 @@ const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default:
 const MentorshipPage = lazy(() =>
   import('@/pages/MentorshipPage').then((m) => ({ default: m.MentorshipPage }))
 );
+const MentorshipEnrollPage = lazy(() =>
+  import('@/pages/MentorshipEnrollPage').then((m) => ({ default: m.MentorshipEnrollPage }))
+);
 const PricingPage = lazy(() =>
   import('@/pages/PricingPage').then((m) => ({ default: m.PricingPage }))
 );
@@ -73,6 +76,8 @@ export const App: React.FC = () => {
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/about-us" element={<Navigate to="/about" replace />} />
                 <Route path="/mentorship" element={<MentorshipPage />} />
+                <Route path="/mentorship/enroll" element={<MentorshipEnrollPage />} />
+                <Route path="/enroll" element={<Navigate to="/mentorship/enroll" replace />} />
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/current-affairs" element={<CurrentAffairsPage />} />
                 <Route path="/current-affairs/:slug" element={<ArticleDetailPage />} />

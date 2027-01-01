@@ -37,6 +37,7 @@ const enquiryFormSchema = z.object({
   selectedPlan: z.enum(['foundation', 'edge', 'pinnacle'], {
     errorMap: () => ({ message: 'Please select a mentorship plan.' }),
   }),
+  transactionRef: z.string().trim().max(80).optional(),
   message: z.string().trim().max(1500, 'Message cannot exceed 1500 characters.').optional(),
   consentAccepted: z.literal(true, {
     errorMap: () => ({
@@ -52,6 +53,8 @@ interface EnquiryFormProps {
   initialPlan?: PlanSlug;
   sourcePage?: string;
   compact?: boolean;
+  mode?: 'enquiry' | 'direct-enrollment';
+  onPlanChange?: (plan: PlanSlug) => void;
   onSuccess?: (result: EnquiryResponseData) => void;
 }
 
@@ -59,6 +62,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   initialPlan = 'edge',
   sourcePage = 'contact',
   compact = false,
+  mode = 'enquiry',
+  onPlanChange,
   onSuccess,
 }) => {
   const formLoadedAtRef = useRef<number>(Date.now());
@@ -84,6 +89,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       preparationLevel: 'Beginner',
       preferredLanguage: 'Bilingual (Hindi & English)',
       selectedPlan: initialPlan,
+      transactionRef: '',
       message: '',
       website: '',
     },
@@ -95,13 +101,24 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
 
   const currentPlan = watch('selectedPlan');
   const activePlanDetails = PLAN_MAP[currentPlan] || PLAN_MAP.edge;
+  const isDirectEnrollment = mode === 'direct-enrollment';
 
   const onSubmit = async (values: EnquiryFormValues) => {
     setServerError(null);
 
+    const cleanedUtr = (values.transactionRef || '').trim().toUpperCase();
+    if (isDirectEnrollment && cleanedUtr.length < 6) {
+      setError('transactionRef', {
+        message: 'Please enter your valid UPI Transaction Reference / UTR (at least 6 characters).',
+      });
+      return;
+    }
+
     try {
       const response = await api.submitEnquiry({
         ...values,
+        submissionType: mode,
+        transactionRef: isDirectEnrollment ? cleanedUtr : undefined,
         message: values.message || '',
         consentAccepted: true,
         sourcePage,
@@ -131,7 +148,11 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
       type: 'mentorship',
       planLabel: submittedData.selectedPlanName,
       referenceId: submittedData.referenceId,
+      transactionRef: submittedData.transactionRef,
+      amountInr: submittedData.amountInr,
     });
+
+    const isPaidEnrollment = submittedData.submissionType === 'direct-enrollment';
 
     return (
       <div
@@ -145,13 +166,33 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8F620B]">
-              Enquiry Recorded
+              {isPaidEnrollment ? 'Mentorship Enrollment Submitted' : 'Enquiry Recorded'}
             </p>
             <h3 className="mt-1 font-serif text-xl font-bold text-[#071D3B]">
               Thank you, {submittedData.fullName}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#172033]">
-              Your mentorship enquiry for <strong>{submittedData.selectedPlanName}</strong> has been saved securely.
+              {isPaidEnrollment ? (
+                <>
+                  Your direct enrollment for <strong>{submittedData.selectedPlanName}</strong>{' '}
+                  {submittedData.transactionRef ? (
+                    <>
+                      (UTR:{' '}
+                      <strong className="font-mono text-[#071D3B]">
+                        {submittedData.transactionRef}
+                      </strong>
+                      )
+                    </>
+                  ) : null}{' '}
+                  has been recorded. Send the WhatsApp confirmation below to activate your diagnostic
+                  session and personal roadmap.
+                </>
+              ) : (
+                <>
+                  Your mentorship enquiry for <strong>{submittedData.selectedPlanName}</strong> has
+                  been saved securely.
+                </>
+              )}
             </p>
             <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#C9972B]/35 bg-white px-4 py-2 text-xs font-medium text-[#071D3B]">
               <span>Reference ID:</span>
@@ -253,7 +294,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#071D3B] px-2.5 py-1 text-xs font-medium text-[#FFFCF5]">
           <ShieldCheck className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
-          Enquiry First • No Lock-in
+          {isDirectEnrollment ? 'Direct Enrollment • UPI Verification' : 'Enquiry • No Lock-in'}
         </span>
       </div>
 
@@ -321,7 +362,11 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             id={`selectedPlan-${sourcePage}`}
             aria-invalid={Boolean(errors.selectedPlan)}
             className={inputClass}
-            {...register('selectedPlan')}
+            {...register('selectedPlan', {
+              onChange: (e) => {
+                onPlanChange?.(e.target.value as PlanSlug);
+              },
+            })}
           >
             {SITE_CONFIG.plans.map((plan) => (
               <option key={plan.slug} value={plan.slug}>
@@ -416,6 +461,23 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         </div>
       </div>
 
+      {isDirectEnrollment && (
+        <div>
+          <label htmlFor={`transactionRef-${sourcePage}`} className={labelClass}>
+            UPI Transaction Reference / UTR <span className="text-red-700">*</span>
+          </label>
+          <input
+            id={`transactionRef-${sourcePage}`}
+            type="text"
+            placeholder="12-digit UTR or payment reference number"
+            aria-invalid={Boolean(errors.transactionRef)}
+            className={`${inputClass} font-mono uppercase`}
+            {...register('transactionRef')}
+          />
+          {errors.transactionRef && <p className={errorClass}>{errors.transactionRef.message}</p>}
+        </div>
+      )}
+
       <div>
         <label htmlFor={`message-${sourcePage}`} className={labelClass}>
           Preparation Goals or Questions <span className="text-xs font-normal text-[#596579]">(Optional)</span>
@@ -459,20 +521,23 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
         {isSubmitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin text-[#C9972B]" aria-hidden="true" />
-            Submitting Enquiry...
+            {isDirectEnrollment ? 'Submitting Enrollment...' : 'Submitting Enquiry...'}
           </>
         ) : (
           <>
             <Send className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
-            Submit Mentorship Enquiry
+            {isDirectEnrollment ? 'Complete Mentorship Enrollment' : 'Submit Mentorship Enquiry'}
           </>
         )}
         </button>
       </div>
 
-      {!SITE_CONFIG.brand.paymentsEnabled && (
+      {!isDirectEnrollment && (
         <p className="text-center text-xs text-[#596579]">
-          Note: Direct online fee collection is not active on this website. Enrolments proceed only after diagnostic onboarding confirmation.
+          Ready to join directly?{' '}
+          <Link to={`/mentorship/enroll?plan=${currentPlan}`} className="font-semibold text-[#071D3B] underline">
+            Proceed to Mentorship Enrollment &amp; UPI Payment
+          </Link>
         </p>
       )}
     </form>

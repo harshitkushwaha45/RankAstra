@@ -6,6 +6,7 @@ import { FilterQuery } from 'mongoose';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { IPyqQuestion, PyqQuestion } from '../models/PyqQuestion.js';
+import { PyqFigure } from '../models/PyqFigure.js';
 import { PyqRegistration } from '../models/PyqRegistration.js';
 import { PyqSession } from '../models/PyqSession.js';
 import {
@@ -258,12 +259,24 @@ export const getPyqFigure =
 
       const figuresBase = path.resolve(env.pyqDataDir, 'figures');
       const targetPath = path.resolve(figuresBase, path.basename(filename));
-      if (!targetPath.startsWith(figuresBase) || !fs.existsSync(targetPath)) {
+      if (targetPath.startsWith(figuresBase) && fs.existsSync(targetPath)) {
+        res.setHeader('Content-Type', `image/${ext}`);
+        res.sendFile(targetPath);
+        return;
+      }
+
+      // Fallback for cloud hosts (e.g. Render) without local figure files on disk
+      const storedFigure = await PyqFigure.findOne({ filename }).lean();
+      if (!storedFigure || !storedFigure.data) {
         throw new AppError('Figure file not found on server.', 404, 'FIGURE_FILE_MISSING');
       }
 
-      res.setHeader('Content-Type', `image/${ext}`);
-      res.sendFile(targetPath);
+      const binaryData = Buffer.isBuffer(storedFigure.data)
+        ? storedFigure.data
+        : Buffer.from((storedFigure.data as { buffer: ArrayBuffer }).buffer);
+
+      res.setHeader('Content-Type', storedFigure.contentType || `image/${ext}`);
+      res.send(binaryData);
     } catch (error) {
       next(error);
     }

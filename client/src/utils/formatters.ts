@@ -17,7 +17,13 @@ export const formatDisplayDate = (isoDate: string): string => {
 };
 
 export type WhatsappContext =
-  | { type: 'mentorship'; planLabel?: string; referenceId?: string }
+  | {
+      type: 'mentorship';
+      planLabel?: string;
+      referenceId?: string;
+      transactionRef?: string;
+      amountInr?: number;
+    }
   | { type: 'pyq-sample' }
   | { type: 'pyq-full-access' }
   | { type: 'pyq-support' }
@@ -29,6 +35,10 @@ export type WhatsappContext =
 export const buildWhatsappMessage = (context: WhatsappContext = { type: 'general' }): string => {
   switch (context.type) {
     case 'mentorship':
+      if (context.planLabel && context.referenceId && context.transactionRef) {
+        const amtText = context.amountInr ? ` (₹${context.amountInr.toLocaleString('en-IN')})` : '';
+        return `Hello RankAstra, I have completed UPI payment${amtText} (UTR: ${context.transactionRef}) to join ${context.planLabel} (Enrollment Ref: RA-${context.referenceId}). Please confirm my 1-on-1 mentorship onboarding schedule.`;
+      }
       if (context.planLabel && context.referenceId) {
         return `Hello RankAstra, I have submitted my mentorship enquiry for ${context.planLabel} (Reference ID: RA-${context.referenceId}). Please share the next diagnostic onboarding steps.`;
       }
