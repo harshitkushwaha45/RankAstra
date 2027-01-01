@@ -4,7 +4,6 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { MentorSection } from '@/components/sections/MentorSection';
 import { PyqSpotlightSection } from '@/components/sections/PyqSpotlightSection';
-import { PricingSection } from '@/components/sections/PricingSection';
 import { StorePreviewSection } from '@/components/sections/StorePreviewSection';
 
 export const HomePage: React.FC = () => {
@@ -39,7 +38,6 @@ export const HomePage: React.FC = () => {
       <HeroSection />
       <MentorSection compact showCta />
       <PyqSpotlightSection />
-      <PricingSection sourcePage="home" showComparison={false} />
       <StorePreviewSection />
     </>
   );
