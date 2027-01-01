@@ -11,11 +11,13 @@ import { MotionReveal } from '@/components/ui/MotionReveal';
 interface PricingSectionProps {
   sourcePage?: string;
   showComparison?: boolean;
+  hideHeading?: boolean;
 }
 
 export const PricingSection: React.FC<PricingSectionProps> = ({
   sourcePage = 'pricing',
   showComparison = true,
+  hideHeading = false,
 }) => {
   const [plans, setPlans] = useState<MentorshipPlanData[]>(SITE_CONFIG.plans);
   const { openEnquiryModal } = useEnquiryModal();
@@ -46,17 +48,21 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   return (
     <section
       id="mentorship-plans"
-      className="border-b border-[#071D3B]/10 bg-[#F4F7FB] py-16 sm:py-20"
+      className="border-b border-[#071D3B]/10 bg-[#F4F7FB] py-12 sm:py-16"
     >
       <div className="container-shell">
-        <SectionHeading
-          eyebrow="Mentorship & Pricing"
-          title="Structured Plans for Every Stage"
-          description="Transparent monthly and six-month mentorship plans tailored to your current preparation level. Select any plan to open a pre-filled mentorship enquiry."
-        />
+        {!hideHeading && (
+          <SectionHeading
+            eyebrow="Mentorship & Pricing"
+            title="Mentorship Plans"
+            description="Select Foundation, Edge or Pinnacle to open a pre-filled mentorship enquiry."
+          />
+        )}
 
         {/* Equal-height pricing cards (centered max-w-md when single-column on mobile/tablet) */}
-        <div className="mt-12 grid grid-cols-1 items-stretch gap-6 min-[980px]:grid-cols-3 lg:gap-7">
+        <div
+          className={`${hideHeading ? '' : 'mt-10'} grid grid-cols-1 items-stretch gap-6 min-[980px]:grid-cols-3 lg:gap-7`}
+        >
           {plans.map((plan, idx) => {
             const Icon = planIcons[plan.slug] || Compass;
             const isNavy = plan.themeVariant === 'navy-gold';

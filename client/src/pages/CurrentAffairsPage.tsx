@@ -8,7 +8,6 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  Info,
   ArrowRight,
 } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/siteConfig';
@@ -86,25 +85,14 @@ export const CurrentAffairsPage: React.FC = () => {
   return (
     <>
       <PageHeader
-        eyebrow="Current Affairs Desk"
+        eyebrow="Current Affairs"
         breadcrumbLabel="Current Affairs"
-        title="Structured Current Affairs & Editorial Synthesis"
-        description="Organised across Daily, Weekly, Monthly, Prelims Focus, Mains Focus and Editorial Analysis streams with direct syllabus linkage."
+        title="Current Affairs & Editorial Analysis"
+        description="Daily, Weekly, Monthly, Prelims Focus, Mains Focus and Editorial articles."
       />
 
-      <section className="py-12 sm:py-16">
+      <section className="py-10 sm:py-12">
         <div className="container-shell">
-          {/* Transparent Development Sample Notice */}
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-[#C9972B]/40 bg-[#FDF8EC] p-4 text-xs leading-relaxed text-[#172033] sm:text-sm">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8F620B]" aria-hidden="true" />
-            <p>
-              <strong>Editorial Transparency Notice:</strong> Entries marked{' '}
-              <span className="font-semibold text-[#071D3B]">Development Sample</span> demonstrate
-              RankAstra&rsquo;s academic article layout, GS syllabus mapping and PDF brief structure
-              without fabricating live news headlines.
-            </p>
-          </div>
-
           {/* Search & Category Controls */}
           <div className="space-y-5 rounded-2xl border border-[#071D3B]/10 bg-white p-5 shadow-institutional">
             <div className="relative">

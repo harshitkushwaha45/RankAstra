@@ -34,19 +34,15 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
         </p>
       )}
       <h2
-        className={`fluid-h2 font-serif font-bold ${
+        className={`fluid-h2 font-serif font-bold tracking-tight ${
           isDark ? 'text-[#FFFCF5]' : 'text-[#071D3B]'
         }`}
       >
         {title}
       </h2>
-      <div
-        className={`mt-4 h-[3px] w-16 rounded-full bg-[#C9972B] ${isCenter ? 'mx-auto' : ''}`}
-        aria-hidden="true"
-      />
       {description && (
         <p
-          className={`fluid-lead mt-4 ${
+          className={`mt-2.5 text-sm leading-relaxed sm:text-base ${
             isDark ? 'text-[#D6DFEC]' : 'text-[#596579]'
           }`}
         >

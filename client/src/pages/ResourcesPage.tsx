@@ -5,7 +5,6 @@ import {
   Eye,
   FileText,
   FolderOpen,
-  Info,
   Search,
   X,
   CheckCircle2,
@@ -80,24 +79,14 @@ export const ResourcesPage: React.FC = () => {
   return (
     <>
       <PageHeader
-        eyebrow="Booklist & Resource Library"
+        eyebrow="Resources"
         breadcrumbLabel="Resources"
-        title="Curated Preparation Resources & Study Frameworks"
-        description="Explore syllabus checklists, NCERT sequences, booklists, answer writing templates, timetables and revision frameworks built for clarity over material overload."
+        title="Study Resources"
+        description="Syllabus checklists, previous year questions, booklists, NCERT guides and timetables."
       />
 
-      <section className="py-12 sm:py-16">
+      <section className="py-10 sm:py-12">
         <div className="container-shell">
-          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-[#C9972B]/40 bg-[#FDF8EC] p-4 text-xs leading-relaxed text-[#172033] sm:text-sm">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8F620B]" aria-hidden="true" />
-            <p>
-              <strong>Resource Library Status:</strong> Files marked{' '}
-              <span className="font-semibold text-[#071D3B]">Development Sample</span> provide
-              working preview and PDF download flows ready to be expanded with mentor-verified
-              academic compilations.
-            </p>
-          </div>
-
           {/* Search & Category Tabs */}
           <div className="space-y-5 rounded-2xl border border-[#071D3B]/10 bg-white p-5 shadow-institutional">
             <div className="relative">

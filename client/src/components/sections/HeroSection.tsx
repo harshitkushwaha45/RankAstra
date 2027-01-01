@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarCheck2, Target, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import founderPortraitWebp from '@/assets/founder-portrait.webp';
 import founderPortraitPng from '@/assets/founder-portrait.png';
@@ -8,8 +8,6 @@ import { SITE_CONFIG } from '@/data/siteConfig';
 
 export const HeroSection: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
-
-  const trustIcons = [Users, CalendarCheck2, Target];
 
   return (
     <section className="relative overflow-hidden border-b border-[#071D3B]/10 bg-[#FFFCF5] py-10 sm:py-14 lg:py-16">
@@ -54,35 +52,6 @@ export const HeroSection: React.FC = () => {
             >
               <span>Meet Your Mentor</span>
             </a>
-          </div>
-
-          {/* Institutional Hairline-Divided Trust Bar */}
-          <div className="mt-9 grid grid-cols-1 divide-y divide-[#071D3B]/10 border-y border-[#071D3B]/12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            {SITE_CONFIG.trustIndicators.map((indicator, idx) => {
-              const Icon = trustIcons[idx] || Users;
-              return (
-                <div
-                  key={indicator.title}
-                  className={`flex items-center gap-2.5 py-3.5 ${
-                    idx === 0 ? 'sm:pr-4' : idx === 1 ? 'sm:px-4' : 'sm:pl-4'
-                  }`}
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FDF8EC] text-[#8F620B]">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-xs font-semibold leading-snug text-[#071D3B]">
-                    {indicator.title.includes('Lock-in') ? (
-                      <>
-                        Cancel Anytime,{' '}
-                        <span className="whitespace-nowrap">No Lock-in</span>
-                      </>
-                    ) : (
-                      indicator.title
-                    )}
-                  </span>
-                </div>
-              );
-            })}
           </div>
         </motion.div>
 

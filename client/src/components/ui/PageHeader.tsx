@@ -18,10 +18,9 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   aside,
 }) => {
   return (
-    <section className="border-b border-[#071D3B]/10 bg-[#F4F7FB] py-8 sm:py-11">
+    <section className="border-b border-[#071D3B]/10 bg-[#F4F7FB] py-6 sm:py-8">
       <div className="container-shell">
-        {/* Institutional Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-xs text-[#596579]">
+        <nav aria-label="Breadcrumb" className="mb-2.5 flex items-center gap-1.5 text-xs text-[#596579]">
           <Link to="/" className="font-medium hover:text-[#071D3B]">
             Home
           </Link>
@@ -31,16 +30,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           </span>
         </nav>
 
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2.5">
-              <span className="h-[2px] w-7 bg-[#C9972B]" aria-hidden="true" />
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8F620B]">
-                {eyebrow}
-              </p>
-            </div>
-            <h1 className="fluid-h1 mt-2.5 font-serif font-bold text-[#071D3B]">{title}</h1>
-            <p className="fluid-lead mt-3 text-[#596579]">{description}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8F620B]">
+              {eyebrow}
+            </p>
+            <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-[#071D3B] sm:text-3xl">
+              {title}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#596579] sm:text-[15px]">
+              {description}
+            </p>
           </div>
 
           {aside && <div className="shrink-0">{aside}</div>}

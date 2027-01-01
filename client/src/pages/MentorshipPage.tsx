@@ -2,11 +2,7 @@ import React from 'react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useEnquiryModal } from '@/hooks/useEnquiryModal';
-import { WhyChooseSection } from '@/components/sections/WhyChooseSection';
-import { HowItWorksSection } from '@/components/sections/HowItWorksSection';
 import { PricingSection } from '@/components/sections/PricingSection';
-import { FinalCtaSection } from '@/components/sections/FinalCtaSection';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 export const MentorshipPage: React.FC = () => {
@@ -15,7 +11,7 @@ export const MentorshipPage: React.FC = () => {
   useDocumentTitle({
     title: 'UPSC & State PCS Mentorship Programs',
     description:
-      'Explore RankAstra Foundation, Edge and Pinnacle mentorship programs featuring diagnostic assessment, personalised study roadmaps, Mains answer reviews and one-to-one mentor sessions.',
+      'Explore RankAstra Foundation, Edge and Pinnacle mentorship tracks with personalised study roadmaps, Mains answer evaluations and 1-on-1 mentor sessions.',
     canonicalPath: '/mentorship',
   });
 
@@ -55,20 +51,15 @@ export const MentorshipPage: React.FC = () => {
   return (
     <>
       <PageHeader
-        eyebrow="Mentorship Programs"
+        eyebrow="Mentorship"
         breadcrumbLabel="Mentorship"
-        title="Personalised Guidance Mapped to Your Preparation Stage"
-        description="Whether you are building fundamentals alongside college or refining Mains answers and DAF strategy, each RankAstra track pairs individual diagnostic clarity with continuous accountability."
+        title="UPSC & State PCS Mentorship Programs"
+        description="Structured one-to-one tracks designed around your current attempt stage."
       />
 
-      <section className="border-b border-[#071D3B]/10 bg-[#FFFCF5] py-14 sm:py-16">
+      <section className="border-b border-[#071D3B]/10 bg-[#FFFCF5] py-10 sm:py-12">
         <div className="container-shell">
-          <SectionHeading
-            eyebrow="Preparation Tracks"
-            title="Find the Mentorship Structure That Fits Your Stage"
-          />
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-3">
             {tracks.map((track) => (
               <div
                 key={track.stage}
@@ -77,12 +68,12 @@ export const MentorshipPage: React.FC = () => {
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8F620B]">
                   {track.recommendedName}
                 </p>
-                <h3 className="mt-1.5 font-serif text-xl font-bold text-[#071D3B]">
+                <h2 className="mt-1.5 font-serif text-lg font-bold text-[#071D3B]">
                   {track.stage}
-                </h3>
-                <ul className="mt-4 flex-1 space-y-2.5 text-sm text-[#596579]">
+                </h2>
+                <ul className="mt-4 flex-1 space-y-2 text-sm text-[#596579]">
                   {track.points.map((pt) => (
-                    <li key={pt} className="flex items-start gap-2.5">
+                    <li key={pt} className="flex items-start gap-2">
                       <CheckCircle2
                         className="mt-0.5 h-4 w-4 shrink-0 text-[#8F620B]"
                         aria-hidden="true"
@@ -105,10 +96,7 @@ export const MentorshipPage: React.FC = () => {
         </div>
       </section>
 
-      <WhyChooseSection />
-      <HowItWorksSection />
       <PricingSection sourcePage="mentorship" showComparison />
-      <FinalCtaSection />
     </>
   );
 };
