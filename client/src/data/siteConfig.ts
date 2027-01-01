@@ -85,7 +85,6 @@ export const SITE_CONFIG = {
     { label: 'Home', to: '/' },
     { label: 'About Us', to: '/about' },
     { label: 'Mentorship', to: '/mentorship' },
-    { label: 'Plans', to: '/pricing' },
     { label: 'PYQ Practice', to: '/pyq' },
     { label: 'Store', to: '/store' },
     { label: 'Resources', to: '/resources' },

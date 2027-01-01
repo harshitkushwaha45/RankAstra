@@ -33,7 +33,7 @@ export const HeroSection: React.FC = () => {
 
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link
-              to="/pricing"
+              to="/mentorship"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#071D3B] px-6 py-3 text-sm font-semibold text-[#FFFCF5] shadow-institutional transition hover:bg-[#0D2950]"
             >
               <span>Explore Mentorship Plans</span>

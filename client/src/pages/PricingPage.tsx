@@ -21,7 +21,7 @@ export const PricingPage: React.FC = () => {
         description="Monthly flexibility (Foundation and Edge) and an integrated six-month track (Pinnacle)."
       />
 
-      <PricingSection sourcePage="pricing-page" showComparison hideHeading />
+      <PricingSection sourcePage="pricing-page" showComparison={false} hideHeading />
       <FaqAccordionSection limit={4} showViewAllLink />
     </>
   );
