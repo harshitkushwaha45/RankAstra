@@ -41,7 +41,7 @@ export const createApp = (): express.Express => {
         }
         callback(new Error(`Origin ${origin} is not allowed by CORS policy.`));
       },
-      methods: ['GET', 'POST', 'OPTIONS'],
+      methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Accept'],
       credentials: true,
       maxAge: 86400,
@@ -49,7 +49,7 @@ export const createApp = (): express.Express => {
   );
 
   app.use(compression());
-  app.use(express.json({ limit: '24kb' }));
+  app.use(express.json({ limit: '64kb' }));
   app.use(express.urlencoded({ extended: false, limit: '24kb' }));
   app.use(morgan(env.isProduction ? 'combined' : 'dev'));
 

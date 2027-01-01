@@ -88,6 +88,8 @@ export const App: React.FC = () => {
                 <Route path="/pyq/register" element={<PyqRegisterPage />} />
                 <Route path="/pyq/practice" element={<PyqPracticePage />} />
                 <Route path="/pyq/admin" element={<PyqAdminPage />} />
+                <Route path="/admin" element={<PyqAdminPage defaultTab="articles" />} />
+                <Route path="/admin/articles" element={<PyqAdminPage defaultTab="articles" />} />
                 <Route path="/store" element={<StorePage />} />
                 <Route path="/store/:slug" element={<ProductDetailPage />} />
                 <Route path="/contact" element={<ContactPage />} />

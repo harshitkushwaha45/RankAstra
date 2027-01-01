@@ -179,6 +179,9 @@ export const Footer: React.FC = () => {
             <Link to="/cancellation-and-refund-policy" className="hover:text-[#E3B752]">
               Cancellation and Refund Policy
             </Link>
+            <Link to="/admin/articles" className="hover:text-[#E3B752]">
+              Author &amp; Admin Desk
+            </Link>
           </div>
         </div>
       </div>

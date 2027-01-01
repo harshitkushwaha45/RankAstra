@@ -1,4 +1,6 @@
 import {
+  AdminArticlePayload,
+  AdminArticleSummary,
   ArticleData,
   EnquiryResponseData,
   MentorshipPlanData,
@@ -359,6 +361,35 @@ export const pyqApi = {
     }>(`/pyq/admin/registrations/${encodeURIComponent(id)}/revoke`, {
       method: 'POST',
       body: JSON.stringify({ notes }),
+    });
+    return res.data;
+  },
+
+  async adminListArticles(): Promise<AdminArticleSummary[]> {
+    const res = await requestJson<{
+      success: boolean;
+      data: { articles: AdminArticleSummary[] };
+    }>('/pyq/admin/articles');
+    return res.data.articles;
+  },
+
+  async adminCreateArticle(payload: AdminArticlePayload): Promise<ArticleData> {
+    const res = await requestJson<{
+      success: boolean;
+      data: { article: ArticleData };
+    }>('/pyq/admin/articles', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return res.data.article;
+  },
+
+  async adminDeleteArticle(id: string): Promise<{ id: string; slug: string }> {
+    const res = await requestJson<{
+      success: boolean;
+      data: { id: string; slug: string };
+    }>(`/pyq/admin/articles/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     });
     return res.data;
   },

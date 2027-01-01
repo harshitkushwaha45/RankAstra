@@ -240,3 +240,29 @@ export interface PyqAdminOverview {
   paymentsEnabled: boolean;
   registrations: PyqAdminRegistrationItem[];
 }
+
+export interface AdminArticleSummary {
+  _id: string;
+  slug: string;
+  title: string;
+  category: ArticleCategory;
+  examPaperRelevance: string;
+  publishedAt: string;
+  readingTimeMinutes: number;
+  isSample: boolean;
+  isPublished: boolean;
+  authorName: string;
+}
+
+export interface AdminArticlePayload {
+  title: string;
+  category: ArticleCategory;
+  examPaperRelevance?: string;
+  excerpt: string;
+  body: string;
+  keyTakeawaysText?: string;
+  tagsText?: string;
+  authorName?: string;
+  publishedAt?: string;
+  pdfUrl?: string;
+}

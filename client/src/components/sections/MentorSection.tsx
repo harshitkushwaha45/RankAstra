@@ -21,16 +21,34 @@ export const MentorSection: React.FC<MentorSectionProps> = ({
   return (
     <section
       id="meet-your-mentor"
-      className="border-b border-[#071D3B]/10 bg-[#FFFCF5] py-16 sm:py-20"
+      className={`border-b border-[#071D3B]/10 bg-[#FFFCF5] ${
+        compact ? 'py-10 sm:py-12' : 'py-16 sm:py-20'
+      }`}
     >
       <div className="container-shell">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        <div
+          className={`grid items-start gap-8 lg:grid-cols-12 ${
+            compact ? 'lg:gap-10' : 'gap-10 lg:gap-12'
+          }`}
+        >
           {/* Left Column: Academic Dossier Portrait + Pedagogical Statement */}
-          <MotionReveal className="lg:col-span-5">
-            <div className="mx-auto max-w-[430px] overflow-hidden rounded-[20px] border border-[#071D3B]/12 bg-white shadow-institutional">
+          <MotionReveal className={compact ? 'lg:col-span-4' : 'lg:col-span-5'}>
+            <div
+              className={`mx-auto overflow-hidden rounded-[20px] border border-[#071D3B]/12 bg-white shadow-institutional ${
+                compact ? 'max-w-[240px] sm:max-w-[250px]' : 'max-w-[430px]'
+              }`}
+            >
               {/* Upper Recessed Frame */}
-              <div className="border-b border-[#C9972B]/35 bg-[#071D3B] p-4 sm:p-5">
-                <div className="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E3B752]">
+              <div
+                className={`border-b border-[#C9972B]/35 bg-[#071D3B] ${
+                  compact ? 'p-3' : 'p-4 sm:p-5'
+                }`}
+              >
+                <div
+                  className={`flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-[#E3B752] ${
+                    compact ? 'mb-2' : 'mb-3 text-[11px]'
+                  }`}
+                >
                   <span>Academic Leadership</span>
                   <span>RankAstra</span>
                 </div>
@@ -44,33 +62,37 @@ export const MentorSection: React.FC<MentorSectionProps> = ({
                       width={960}
                       height={980}
                       loading="lazy"
-                      className="aspect-[4/3.6] w-full object-cover object-top"
+                      className={`w-full object-cover object-top ${
+                        compact ? 'aspect-square' : 'aspect-[4/3.6]'
+                      }`}
                     />
                   </picture>
                 </div>
               </div>
 
               {/* Lower Editorial Note & Identity */}
-              <div className="p-6">
-                <p className="font-serif text-xl font-bold text-[#071D3B]">
+              <div className={compact ? 'p-3.5 text-center' : 'p-6'}>
+                <p className={`font-serif font-bold text-[#071D3B] ${compact ? 'text-base' : 'text-xl'}`}>
                   {SITE_CONFIG.founder.name}
                 </p>
-                <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#8F620B]">
+                <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8F620B]">
                   {SITE_CONFIG.founder.designation}
                 </p>
 
-                <blockquote className="mt-5 rounded-xl border-l-2 border-[#C9972B] bg-[#FDF8EC] p-4 text-xs italic leading-relaxed text-[#172033] sm:text-sm">
-                  <Quote className="mb-1.5 h-4 w-4 text-[#8F620B]" aria-hidden="true" />
-                  &ldquo;Civil services aspirants need honest diagnosis, disciplined source
-                  selection and consistent one-to-one accountability—not fragmented material
-                  overload.&rdquo;
-                </blockquote>
+                {!compact && (
+                  <blockquote className="mt-5 rounded-xl border-l-2 border-[#C9972B] bg-[#FDF8EC] p-4 text-xs italic leading-relaxed text-[#172033] sm:text-sm">
+                    <Quote className="mb-1.5 h-4 w-4 text-[#8F620B]" aria-hidden="true" />
+                    &ldquo;Civil services aspirants need honest diagnosis, disciplined source
+                    selection and consistent one-to-one accountability—not fragmented material
+                    overload.&rdquo;
+                  </blockquote>
+                )}
               </div>
             </div>
           </MotionReveal>
 
           {/* Right Column: Verified Credentials, Prior Platforms & Biography */}
-          <MotionReveal delay={0.05} className="lg:col-span-7">
+          <MotionReveal delay={0.05} className={compact ? 'lg:col-span-8' : 'lg:col-span-7'}>
             <SectionHeading
               eyebrow="Meet Your Mentor"
               title={SITE_CONFIG.founder.name}

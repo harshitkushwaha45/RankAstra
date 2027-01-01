@@ -19,6 +19,11 @@ import {
   adminRevokeRegistration,
   adminStatus,
 } from '../controllers/pyqAdminController.js';
+import {
+  adminCreateArticle,
+  adminDeleteArticle,
+  adminListArticles,
+} from '../controllers/articleController.js';
 import { requirePyqAdmin, requirePyqSession } from '../middleware/pyqAuth.js';
 import { pyqAuthRateLimiter } from '../middleware/rateLimiter.js';
 
@@ -53,5 +58,10 @@ router.get('/admin/overview', requirePyqAdmin, adminGetOverview);
 router.post('/admin/registrations/:id/approve', requirePyqAdmin, adminApproveRegistration);
 router.post('/admin/registrations/:id/reject', requirePyqAdmin, adminRejectRegistration);
 router.post('/admin/registrations/:id/revoke', requirePyqAdmin, adminRevokeRegistration);
+
+// Protected article publishing desk (shares PYQ admin session & /api/pyq/admin cookie scope)
+router.get('/admin/articles', requirePyqAdmin, adminListArticles);
+router.post('/admin/articles', requirePyqAdmin, adminCreateArticle);
+router.delete('/admin/articles/:id', requirePyqAdmin, adminDeleteArticle);
 
 export default router;

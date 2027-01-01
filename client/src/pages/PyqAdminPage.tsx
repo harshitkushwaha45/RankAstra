@@ -1,31 +1,51 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   Ban,
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
+  FileText,
   KeyRound,
   Lock,
   LogOut,
   MessageCircle,
+  PenSquare,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import { PYQ_ROUTES } from '@/data/catalogueConfig';
+import { SITE_CONFIG } from '@/data/siteConfig';
 import { ApiRequestError, pyqApi } from '@/services/api';
-import { PyqAdminOverview } from '@/types';
+import { AdminArticleSummary, ArticleCategory, PyqAdminOverview } from '@/types';
+import { formatDisplayDate } from '@/utils/formatters';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { RankAstraLogo } from '@/components/common/RankAstraLogo';
 
-export const PyqAdminPage: React.FC = () => {
+const ADMIN_ARTICLE_CATEGORIES = SITE_CONFIG.articleCategories.filter(
+  (c): c is ArticleCategory => c !== 'All'
+);
+
+interface PyqAdminPageProps {
+  defaultTab?: 'pyq' | 'articles';
+}
+
+export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }) => {
   useDocumentTitle({
-    title: 'PYQ Verification Admin — RankAstra',
-    description: 'Protected RankAstra operator console for PYQ payment verification and access codes.',
-    canonicalPath: PYQ_ROUTES.admin,
+    title:
+      defaultTab === 'articles'
+        ? 'Editorial & Article Publishing Desk — RankAstra'
+        : 'RankAstra Operator Console — PYQ & Articles',
+    description:
+      'Protected RankAstra operator console to publish Current Affairs articles and verify PYQ registrations.',
+    canonicalPath: defaultTab === 'articles' ? '/admin/articles' : PYQ_ROUTES.admin,
   });
 
+  const [activeTab, setActiveTab] = useState<'pyq' | 'articles'>(defaultTab);
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminKey, setAdminKey] = useState('');
@@ -37,6 +57,31 @@ export const PyqAdminPage: React.FC = () => {
   const [loadingOverview, setLoadingOverview] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Article Desk state
+  const [articlesList, setArticlesList] = useState<AdminArticleSummary[]>([]);
+  const [loadingArticles, setLoadingArticles] = useState(false);
+  const [articleError, setArticleError] = useState<string | null>(null);
+  const [publishedArticleBanner, setPublishedArticleBanner] = useState<{
+    title: string;
+    slug: string;
+  } | null>(null);
+  const [publishingArticle, setPublishingArticle] = useState(false);
+  const [deletingArticleId, setDeletingArticleId] = useState<string | null>(null);
+
+  const [articleTitle, setArticleTitle] = useState('');
+  const [articleCategory, setArticleCategory] = useState<ArticleCategory>('Editorial Analysis');
+  const [articlePaper, setArticlePaper] = useState('GS Paper II — Polity & Governance');
+  const [articleExcerpt, setArticleExcerpt] = useState('');
+  const [articleBody, setArticleBody] = useState('');
+  const [articleTakeaways, setArticleTakeaways] = useState('');
+  const [articleTags, setArticleTags] = useState('');
+  const [articleAuthor, setArticleAuthor] = useState(SITE_CONFIG.founder.name);
+  const [articleDate, setArticleDate] = useState(() => new Date().toISOString().slice(0, 10));
+
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
 
   const [issuedResult, setIssuedResult] = useState<{
     registrationRef: string;
@@ -67,6 +112,23 @@ export const PyqAdminPage: React.FC = () => {
     }
   }, [statusFilter]);
 
+  const fetchArticles = useCallback(async () => {
+    setLoadingArticles(true);
+    setArticleError(null);
+    try {
+      const items = await pyqApi.adminListArticles();
+      setArticlesList(items);
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 401) {
+        setAuthenticated(false);
+      } else {
+        setArticleError(err instanceof ApiRequestError ? err.message : 'Unable to fetch articles.');
+      }
+    } finally {
+      setLoadingArticles(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     pyqApi
@@ -76,6 +138,7 @@ export const PyqAdminPage: React.FC = () => {
         setAuthenticated(res.authenticated);
         if (res.authenticated) {
           void fetchOverview(statusFilter);
+          void fetchArticles();
         }
       })
       .catch(() => {
@@ -88,7 +151,7 @@ export const PyqAdminPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [fetchOverview, statusFilter]);
+  }, [fetchOverview, fetchArticles, statusFilter]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +162,7 @@ export const PyqAdminPage: React.FC = () => {
       if (res.authenticated) {
         setAuthenticated(true);
         setAdminKey('');
-        await fetchOverview(statusFilter);
+        await Promise.all([fetchOverview(statusFilter), fetchArticles()]);
       }
     } catch (err) {
       setLoginError(err instanceof ApiRequestError ? err.message : 'Invalid admin key.');
@@ -112,7 +175,55 @@ export const PyqAdminPage: React.FC = () => {
     await pyqApi.adminLogout();
     setAuthenticated(false);
     setOverview(null);
+    setArticlesList([]);
     setIssuedResult(null);
+    setPublishedArticleBanner(null);
+  };
+
+  const handlePublishArticle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPublishingArticle(true);
+    setArticleError(null);
+    setPublishedArticleBanner(null);
+    try {
+      const created = await pyqApi.adminCreateArticle({
+        title: articleTitle,
+        category: articleCategory,
+        examPaperRelevance: articlePaper,
+        excerpt: articleExcerpt,
+        body: articleBody,
+        keyTakeawaysText: articleTakeaways,
+        tagsText: articleTags,
+        authorName: articleAuthor,
+        publishedAt: articleDate,
+      });
+      setPublishedArticleBanner({ title: created.title, slug: created.slug });
+      setArticleTitle('');
+      setArticleExcerpt('');
+      setArticleBody('');
+      setArticleTakeaways('');
+      setArticleTags('');
+      await fetchArticles();
+    } catch (err) {
+      setArticleError(
+        err instanceof ApiRequestError ? err.message : 'Unable to publish article.'
+      );
+    } finally {
+      setPublishingArticle(false);
+    }
+  };
+
+  const handleDeleteArticle = async (id: string) => {
+    setDeletingArticleId(id);
+    setArticleError(null);
+    try {
+      await pyqApi.adminDeleteArticle(id);
+      await fetchArticles();
+    } catch (err) {
+      setArticleError(err instanceof ApiRequestError ? err.message : 'Unable to delete article.');
+    } finally {
+      setDeletingArticleId(null);
+    }
   };
 
   const handleApprove = async (id: string) => {
@@ -187,11 +298,10 @@ export const PyqAdminPage: React.FC = () => {
             </div>
 
             <h1 className="mt-5 font-serif text-2xl font-bold text-[#071D3B]">
-              PYQ Verification Console
+              RankAstra Operator &amp; Editorial Console
             </h1>
             <p className="mt-1 text-xs text-[#596579]">
-              Protected operator portal to verify manual registrations and issue individual
-              student access codes.
+              Protected portal to publish Current Affairs articles and verify PYQ registrations.
             </p>
 
             <form onSubmit={handleLogin} className="mt-5 space-y-4">
@@ -248,14 +358,19 @@ export const PyqAdminPage: React.FC = () => {
               RankAstra Operator Console
             </p>
             <h1 className="font-serif text-2xl font-bold">
-              PYQ Manual Payment Verification &amp; Codes
+              {activeTab === 'articles'
+                ? 'Current Affairs & Editorial Publishing Desk'
+                : 'PYQ Manual Payment Verification & Codes'}
             </h1>
           </div>
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => void fetchOverview(statusFilter)}
+              onClick={() => {
+                void fetchOverview(statusFilter);
+                void fetchArticles();
+              }}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FFFCF5]/25 px-3.5 py-2 text-xs font-semibold text-[#FFFCF5] hover:border-[#C9972B]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -272,7 +387,338 @@ export const PyqAdminPage: React.FC = () => {
           </div>
         </div>
 
-        {/* One-Time Access Code Banner */}
+        {/* Workspace Mode Tabs */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('articles')}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'articles'
+                ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
+                : 'border-[#071D3B]/15 bg-white text-[#071D3B] hover:border-[#C9972B]'
+            }`}
+          >
+            <PenSquare className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
+            <span>Write &amp; Manage Articles ({articlesList.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('pyq')}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'pyq'
+                ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
+                : 'border-[#071D3B]/15 bg-white text-[#071D3B] hover:border-[#C9972B]'
+            }`}
+          >
+            <KeyRound className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
+            <span>PYQ Registrations</span>
+          </button>
+        </div>
+
+        {activeTab === 'articles' ? (
+          <div className="space-y-6">
+            {publishedArticleBanner && (
+              <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#C9972B] bg-white p-5 shadow-goldring sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span>Article Published Live</span>
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-[#071D3B]">
+                    {publishedArticleBanner.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#596579]">
+                    Now visible in Recent Articles on Home and on Current Affairs.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to={`/current-affairs/${publishedArticleBanner.slug}`}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#071D3B] px-4 py-2 text-xs font-semibold text-[#FFFCF5]"
+                  >
+                    <span>Open Article</span>
+                    <ExternalLink className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/"
+                    className="inline-flex min-h-[40px] items-center rounded-xl border border-[#071D3B]/20 bg-[#FFFCF5] px-4 py-2 text-xs font-semibold text-[#071D3B]"
+                  >
+                    View on Home
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {articleError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+                {articleError}
+              </div>
+            )}
+
+            {/* Write Article Form */}
+            <form
+              onSubmit={handlePublishArticle}
+              className="space-y-4 rounded-[20px] border border-[#071D3B]/12 bg-white p-6 shadow-institutional"
+            >
+              <div className="border-b border-[#071D3B]/10 pb-3">
+                <h2 className="font-serif text-lg font-bold text-[#071D3B]">
+                  Publish New Article
+                </h2>
+                <p className="mt-0.5 text-xs text-[#596579]">
+                  Published articles appear automatically on the Home page (Recent Articles) and
+                  Current Affairs.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="art-title"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Article Title *
+                  </label>
+                  <input
+                    id="art-title"
+                    type="text"
+                    required
+                    minLength={5}
+                    maxLength={180}
+                    value={articleTitle}
+                    onChange={(e) => setArticleTitle(e.target.value)}
+                    placeholder="e.g., Parliamentary Accountability and Ordinance Making Powers in India"
+                    className="min-h-[44px] w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-category"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Category *
+                  </label>
+                  <select
+                    id="art-category"
+                    value={articleCategory}
+                    onChange={(e) => setArticleCategory(e.target.value as ArticleCategory)}
+                    className="min-h-[44px] w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  >
+                    {ADMIN_ARTICLE_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-paper"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Exam / GS Paper Relevance *
+                  </label>
+                  <input
+                    id="art-paper"
+                    type="text"
+                    required
+                    value={articlePaper}
+                    onChange={(e) => setArticlePaper(e.target.value)}
+                    placeholder="e.g., GS Paper II — Polity & Governance"
+                    className="min-h-[44px] w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-author"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Author Name
+                  </label>
+                  <input
+                    id="art-author"
+                    type="text"
+                    value={articleAuthor}
+                    onChange={(e) => setArticleAuthor(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-date"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Publish Date
+                  </label>
+                  <input
+                    id="art-date"
+                    type="date"
+                    value={articleDate}
+                    onChange={(e) => setArticleDate(e.target.value)}
+                    className="min-h-[44px] w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="art-excerpt"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Short Summary (shown on Hero &amp; Article Cards) *
+                  </label>
+                  <textarea
+                    id="art-excerpt"
+                    required
+                    minLength={10}
+                    maxLength={400}
+                    rows={2}
+                    value={articleExcerpt}
+                    onChange={(e) => setArticleExcerpt(e.target.value)}
+                    placeholder="Concise 1–2 line summary for UPSC aspirants..."
+                    className="w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] p-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="art-body"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Full Article Content (separate paragraphs with a blank line) *
+                  </label>
+                  <textarea
+                    id="art-body"
+                    required
+                    minLength={20}
+                    rows={7}
+                    value={articleBody}
+                    onChange={(e) => setArticleBody(e.target.value)}
+                    placeholder="Write your detailed analysis here. Leave an empty line between paragraphs..."
+                    className="w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] p-3.5 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-takeaways"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Key Takeaways (optional, one per line)
+                  </label>
+                  <textarea
+                    id="art-takeaways"
+                    rows={3}
+                    value={articleTakeaways}
+                    onChange={(e) => setArticleTakeaways(e.target.value)}
+                    placeholder={"Prelims angle: ...\nMains angle: ..."}
+                    className="w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] p-3 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="art-tags"
+                    className="mb-1 block text-xs font-semibold text-[#071D3B]"
+                  >
+                    Tags (optional, comma-separated)
+                  </label>
+                  <textarea
+                    id="art-tags"
+                    rows={3}
+                    value={articleTags}
+                    onChange={(e) => setArticleTags(e.target.value)}
+                    placeholder="Polity, GS-II, Prelims, Constitutional Law"
+                    className="w-full rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] p-3 text-sm text-[#172033] focus:border-[#071D3B] focus:outline-none focus:ring-2 focus:ring-[#C9972B]/35"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={publishingArticle}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#071D3B] px-6 py-2.5 text-sm font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950] disabled:opacity-50"
+                >
+                  <PenSquare className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
+                  <span>{publishingArticle ? 'Publishing...' : 'Publish Article Live'}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Manage Existing Articles */}
+            <div className="overflow-hidden rounded-[20px] border border-[#071D3B]/12 bg-white shadow-institutional">
+              <div className="border-b border-[#071D3B]/10 bg-[#F4F7FB] px-6 py-4">
+                <h3 className="font-serif text-base font-bold text-[#071D3B]">
+                  Published &amp; Sample Articles ({articlesList.length})
+                </h3>
+              </div>
+
+              {loadingArticles && articlesList.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#596579]">Loading articles...</div>
+              ) : articlesList.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#596579]">
+                  No articles published yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#071D3B]/10">
+                  {articlesList.map((art) => (
+                    <div
+                      key={art._id}
+                      className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="rounded bg-[#FDF8EC] px-2 py-0.5 font-semibold text-[#8F620B]">
+                            {art.category}
+                          </span>
+                          {art.isSample && (
+                            <span className="rounded bg-[#F4F7FB] px-2 py-0.5 font-medium text-[#596579]">
+                              Sample
+                            </span>
+                          )}
+                          <span className="text-[#596579]">
+                            {formatDisplayDate(art.publishedAt)} · {art.readingTimeMinutes} min read
+                          </span>
+                        </div>
+                        <p className="font-serif text-base font-bold text-[#071D3B]">{art.title}</p>
+                        <p className="text-xs text-[#596579]">
+                          {art.examPaperRelevance} · By {art.authorName}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Link
+                          to={`/current-affairs/${art.slug}`}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#071D3B]/20 bg-[#FFFCF5] px-3.5 py-1.5 text-xs font-semibold text-[#071D3B]"
+                        >
+                          <FileText className="h-3.5 w-3.5 text-[#8F620B]" aria-hidden="true" />
+                          <span>View</span>
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={deletingArticleId === art._id}
+                          onClick={() => void handleDeleteArticle(art._id)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {deletingArticleId === art._id ? 'Deleting...' : 'Delete'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* One-Time Access Code Banner */}
         {issuedResult && (
           <div className="rounded-2xl border-2 border-[#C9972B] bg-white p-5 shadow-goldring">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -476,6 +922,8 @@ export const PyqAdminPage: React.FC = () => {
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </section>
   );

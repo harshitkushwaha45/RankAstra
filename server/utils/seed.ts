@@ -5,6 +5,11 @@ import { StudyResource } from '../models/StudyResource.js';
 import { SEED_ARTICLES, SEED_PLANS, SEED_RESOURCES } from './seedData.js';
 
 export const seedDatabase = async (): Promise<void> => {
+  const [articleCount, resourceCount] = await Promise.all([
+    Article.countDocuments(),
+    StudyResource.countDocuments(),
+  ]);
+
   await Promise.all([
     ...SEED_PLANS.map((plan) =>
       MentorshipPlan.findOneAndUpdate(
@@ -13,24 +18,31 @@ export const seedDatabase = async (): Promise<void> => {
         { upsert: true, new: true, runValidators: true }
       )
     ),
-    ...SEED_ARTICLES.map((article) =>
-      Article.findOneAndUpdate(
-        { slug: article.slug },
-        { $set: article },
-        { upsert: true, new: true, runValidators: true }
-      )
-    ),
-    ...SEED_RESOURCES.map((resource) =>
-      StudyResource.findOneAndUpdate(
-        { slug: resource.slug },
-        { $set: resource },
-        { upsert: true, new: true, runValidators: true }
-      )
-    ),
+    ...(articleCount === 0
+      ? SEED_ARTICLES.map((article) =>
+          Article.findOneAndUpdate(
+            { slug: article.slug },
+            { $set: article },
+            { upsert: true, new: true, runValidators: true }
+          )
+        )
+      : []),
+    ...(resourceCount === 0
+      ? SEED_RESOURCES.map((resource) =>
+          StudyResource.findOneAndUpdate(
+            { slug: resource.slug },
+            { $set: resource },
+            { upsert: true, new: true, runValidators: true }
+          )
+        )
+      : []),
   ]);
 
   console.info(
-    `[Seed] Upserted ${SEED_PLANS.length} mentorship plans, ${SEED_ARTICLES.length} sample articles, and ${SEED_RESOURCES.length} sample resources.`
+    `[Seed] Upserted ${SEED_PLANS.length} mentorship plans` +
+      (articleCount === 0 ? `, ${SEED_ARTICLES.length} sample articles` : '') +
+      (resourceCount === 0 ? `, ${SEED_RESOURCES.length} sample resources` : '') +
+      '.'
   );
 };
 
