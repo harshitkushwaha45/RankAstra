@@ -46,7 +46,7 @@ export const SubjectsPage: React.FC = () => {
   return (
     <>
       <PageHeader
-        eyebrow={activeSubject ? `Subjects · ${activeSubject.paperTag}` : 'Academic Curriculum'}
+        eyebrow={activeSubject ? 'Subjects' : 'Academic Curriculum'}
         breadcrumbLabel={activeSubject ? activeSubject.title : 'Subjects'}
         title={activeSubject ? activeSubject.title : 'UPSC & State PCS Subjects'}
         description={
@@ -103,15 +103,12 @@ export const SubjectsPage: React.FC = () => {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-lg bg-[#FDF8EC] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8F620B]">
-                        {subject.paperTag}
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-[#596579]">
+                      <span className="font-mono text-xs font-semibold text-[#8F620B]">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
 
-                    <h2 className="mt-3.5 font-serif text-lg font-bold text-[#071D3B] transition group-hover:text-[#A87512]">
+                    <h2 className="mt-2.5 font-serif text-lg font-bold text-[#071D3B] transition group-hover:text-[#A87512]">
                       {subject.title}
                     </h2>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#596579]">

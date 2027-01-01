@@ -146,17 +146,14 @@ export const Navbar: React.FC = () => {
                                 setOpenDropdown(null);
                               }}
                               className={({ isActive }) =>
-                                `block rounded-xl px-3 py-2 transition ${
+                                `flex items-center rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                                   isActive
                                     ? 'bg-[#FDF8EC] text-[#071D3B]'
-                                    : 'text-[#172033] hover:bg-[#F4F7FB]'
+                                    : 'text-[#071D3B] hover:bg-[#F4F7FB]'
                                 }`
                               }
                             >
-                              <p className="text-sm font-semibold text-[#071D3B]">{subject.title}</p>
-                              <p className="mt-0.5 text-[11px] font-medium text-[#8F620B]">
-                                {subject.paperTag}
-                              </p>
+                              {subject.title}
                             </NavLink>
                           ))}
                         </div>

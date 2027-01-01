@@ -11,7 +11,6 @@ export interface SubjectMaterialItem {
 export interface SubjectItem {
   slug: string;
   title: string;
-  paperTag: string;
   description: string;
   materials: SubjectMaterialItem[];
 }
@@ -110,56 +109,48 @@ export const SITE_CONFIG = {
     {
       slug: 'geography',
       title: 'Geography',
-      paperTag: 'Prelims & GS-I',
-      description: 'Physical, Indian & World Geography concepts, mapping and resource distribution.',
+      description: 'Physical, Indian and World Geography concepts, mapping and resource distribution.',
       materials: [],
     },
     {
       slug: 'history',
       title: 'History',
-      paperTag: 'Prelims & GS-I',
       description: 'Ancient, Medieval, Modern Indian History and Post-Independence consolidation.',
       materials: [],
     },
     {
       slug: 'indian-polity',
       title: 'Indian Polity',
-      paperTag: 'Prelims & GS-II',
       description: 'Indian Constitution, Parliamentary institutions, Governance and Federalism.',
       materials: [],
     },
     {
       slug: 'environment',
       title: 'Environment',
-      paperTag: 'Prelims & GS-III',
       description: 'Ecology, biodiversity conservation, climate conventions and environmental laws.',
       materials: [],
     },
     {
       slug: 'economics',
       title: 'Economics',
-      paperTag: 'Prelims & GS-III',
       description: 'Macroeconomics, monetary & fiscal policy, banking and inclusive development.',
       materials: [],
     },
     {
       slug: 'past-and-culture',
       title: 'Past & Culture',
-      paperTag: 'Prelims & GS-I',
       description: 'Indian heritage, art forms, architecture, literature and cultural traditions.',
       materials: [],
     },
     {
       slug: 'international-relations',
       title: 'International Relations',
-      paperTag: 'GS Paper II',
       description: 'India and its neighbourhood, bilateral ties and multilateral institutions.',
       materials: [],
     },
     {
       slug: 'science-and-technology',
       title: 'Science & Technology',
-      paperTag: 'Prelims & GS-III',
       description: 'Space, defence, biotechnology, digital infrastructure and emerging technologies.',
       materials: [],
     },
