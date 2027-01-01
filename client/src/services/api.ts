@@ -33,7 +33,7 @@ export class ApiRequestError extends Error {
 
 async function requestJson<T>(endpoint: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
+  const timeout = window.setTimeout(() => controller.abort(), 35000);
 
   try {
     const response = await fetch(`${API_BASE}${endpoint}`, {
@@ -47,6 +47,7 @@ async function requestJson<T>(endpoint: string, init?: RequestInit): Promise<T> 
       },
     });
 
+    const contentType = response.headers.get('content-type') || '';
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
@@ -55,6 +56,16 @@ async function requestJson<T>(endpoint: string, init?: RequestInit): Promise<T> 
         response.status,
         data?.code,
         data?.errors
+      );
+    }
+
+    if (!data || typeof data !== 'object') {
+      throw new ApiRequestError(
+        contentType.includes('text/html')
+          ? 'API endpoint is not connected yet (received HTML instead of JSON). Configure your Render backend /api proxy or VITE_API_BASE_URL.'
+          : 'Received an empty or invalid response from the server.',
+        502,
+        'INVALID_API_RESPONSE'
       );
     }
 
