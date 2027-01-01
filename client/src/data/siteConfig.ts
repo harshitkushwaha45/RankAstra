@@ -2,6 +2,20 @@ import { ArticleCategory, MentorshipPlanData, PlanSlug, ResourceCategory } from 
 
 const cleanEnv = (value: string | undefined): string => (value || '').trim();
 
+export interface SubjectMaterialItem {
+  title: string;
+  summary: string;
+  url?: string;
+}
+
+export interface SubjectItem {
+  slug: string;
+  title: string;
+  paperTag: string;
+  description: string;
+  materials: SubjectMaterialItem[];
+}
+
 export interface NavLinkItem {
   label: string;
   to: string;
@@ -85,11 +99,71 @@ export const SITE_CONFIG = {
     { label: 'Home', to: '/' },
     { label: 'About Us', to: '/about' },
     { label: 'Mentorship', to: '/mentorship' },
+    { label: 'Subjects', to: '/subjects' },
     { label: 'PYQ Practice', to: '/pyq' },
     { label: 'Store', to: '/store' },
     { label: 'Resources', to: '/resources' },
     { label: 'Contact', to: '/contact' },
   ] as NavLinkItem[],
+
+  subjects: [
+    {
+      slug: 'geography',
+      title: 'Geography',
+      paperTag: 'Prelims & GS-I',
+      description: 'Physical, Indian & World Geography concepts, mapping and resource distribution.',
+      materials: [],
+    },
+    {
+      slug: 'history',
+      title: 'History',
+      paperTag: 'Prelims & GS-I',
+      description: 'Ancient, Medieval, Modern Indian History and Post-Independence consolidation.',
+      materials: [],
+    },
+    {
+      slug: 'indian-polity',
+      title: 'Indian Polity',
+      paperTag: 'Prelims & GS-II',
+      description: 'Indian Constitution, Parliamentary institutions, Governance and Federalism.',
+      materials: [],
+    },
+    {
+      slug: 'environment',
+      title: 'Environment',
+      paperTag: 'Prelims & GS-III',
+      description: 'Ecology, biodiversity conservation, climate conventions and environmental laws.',
+      materials: [],
+    },
+    {
+      slug: 'economics',
+      title: 'Economics',
+      paperTag: 'Prelims & GS-III',
+      description: 'Macroeconomics, monetary & fiscal policy, banking and inclusive development.',
+      materials: [],
+    },
+    {
+      slug: 'past-and-culture',
+      title: 'Past & Culture',
+      paperTag: 'Prelims & GS-I',
+      description: 'Indian heritage, art forms, architecture, literature and cultural traditions.',
+      materials: [],
+    },
+    {
+      slug: 'international-relations',
+      title: 'International Relations',
+      paperTag: 'GS Paper II',
+      description: 'India and its neighbourhood, bilateral ties and multilateral institutions.',
+      materials: [],
+    },
+    {
+      slug: 'science-and-technology',
+      title: 'Science & Technology',
+      paperTag: 'Prelims & GS-III',
+      description: 'Space, defence, biotechnology, digital infrastructure and emerging technologies.',
+      materials: [],
+    },
+  ] as SubjectItem[],
 
   resourcesMenuItems: [
     { label: 'Study Resources Library', to: '/resources', description: 'Syllabus, booklists, NCERT & timetables' },

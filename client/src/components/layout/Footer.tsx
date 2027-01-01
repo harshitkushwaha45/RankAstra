@@ -38,11 +38,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/mentorship"
-                  className="inline-flex min-h-[30px] items-center hover:text-[#E3B752]"
-                >
+                <Link to="/mentorship" className="inline-flex min-h-[30px] items-center hover:text-[#E3B752]">
                   Mentorship
+                </Link>
+              </li>
+              <li>
+                <Link to="/subjects" className="inline-flex min-h-[30px] items-center hover:text-[#E3B752]">
+                  Subjects
                 </Link>
               </li>
               <li>

@@ -6,12 +6,14 @@ import { RankAstraLogo } from '@/components/common/RankAstraLogo';
 
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [resourcesOpen, setResourcesOpen] = useState(false);
+  const [mobileSubjectsOpen, setMobileSubjectsOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<'subjects' | 'resources' | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const hoverOpenedRef = useRef<boolean>(false);
+  const navRef = useRef<HTMLElement>(null);
+  const hoverOpenedRef = useRef<'subjects' | 'resources' | null>(null);
 
+  const isSubjectsGroupActive = location.pathname.startsWith('/subjects');
   const isResourcesGroupActive = ['/resources', '/current-affairs', '/faq'].some((prefix) =>
     location.pathname.startsWith(prefix)
   );
@@ -25,19 +27,20 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     setMobileOpen(false);
-    setResourcesOpen(false);
+    setOpenDropdown(null);
+    setMobileSubjectsOpen(location.pathname.startsWith('/subjects'));
   }, [location.pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileOpen(false);
-        setResourcesOpen(false);
+        setOpenDropdown(null);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setResourcesOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -47,6 +50,15 @@ export const Navbar: React.FC = () => {
       document.removeEventListener('mousedown', onClickOutside);
     };
   }, []);
+
+  const toggleDropdown = (key: 'subjects' | 'resources') => {
+    if (hoverOpenedRef.current === key) {
+      hoverOpenedRef.current = null;
+      setOpenDropdown(key);
+    } else {
+      setOpenDropdown((prev) => (prev === key ? null : key));
+    }
+  };
 
   return (
     <header
@@ -66,41 +78,132 @@ export const Navbar: React.FC = () => {
           <RankAstraLogo variant="light-bg" size="sm" />
         </Link>
 
-        {/* Centre: Full Institutional Navigation (Resources groups Resources, Current Affairs & FAQs) */}
+        {/* Centre: Full Institutional Navigation (Subjects & Resources dropdowns) */}
         <nav
+          ref={navRef}
           aria-label="Main navigation"
           className="hidden min-[1024px]:flex items-center gap-0.5 xl:gap-1"
         >
           {SITE_CONFIG.navigation.map((item) => {
-            if (item.to === '/resources') {
+            if (item.to === '/subjects') {
+              const isOpen = openDropdown === 'subjects';
               return (
                 <div
                   key={item.to}
-                  ref={dropdownRef}
                   className="relative"
                   onMouseEnter={() => {
-                    if (!resourcesOpen) {
-                      hoverOpenedRef.current = true;
-                      setResourcesOpen(true);
+                    if (!isOpen) {
+                      hoverOpenedRef.current = 'subjects';
+                      setOpenDropdown('subjects');
                     }
                   }}
                   onMouseLeave={() => {
-                    hoverOpenedRef.current = false;
-                    setResourcesOpen(false);
+                    hoverOpenedRef.current = null;
+                    setOpenDropdown(null);
                   }}
                 >
                   <button
                     type="button"
-                    aria-expanded={resourcesOpen}
+                    aria-expanded={isOpen}
                     aria-haspopup="menu"
-                    onClick={() => {
-                      if (hoverOpenedRef.current) {
-                        hoverOpenedRef.current = false;
-                        setResourcesOpen(true);
-                      } else {
-                        setResourcesOpen((prev) => !prev);
-                      }
-                    }}
+                    onClick={() => toggleDropdown('subjects')}
+                    className={`relative inline-flex min-h-[44px] whitespace-nowrap items-center gap-1 rounded-xl px-2 py-2 text-[13px] xl:px-2.5 xl:text-sm font-medium transition-colors ${
+                      isSubjectsGroupActive
+                        ? 'text-[#071D3B] font-semibold'
+                        : 'text-[#596579] hover:bg-[#F4F7FB] hover:text-[#071D3B]'
+                    }`}
+                  >
+                    <span>Subjects</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {isSubjectsGroupActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-1.5 left-2 right-2 h-[2px] rounded-full bg-[#C9972B] xl:left-2.5 xl:right-2.5"
+                      />
+                    )}
+                  </button>
+
+                  {isOpen && (
+                    <div className="absolute left-0 top-full z-50 w-[440px] max-w-[calc(100vw-2rem)] pt-1.5">
+                      <div
+                        role="menu"
+                        aria-label="UPSC & State PCS subjects"
+                        className="rounded-2xl border border-[#071D3B]/12 bg-white p-2.5 shadow-elevated"
+                      >
+                        <div className="grid grid-cols-2 gap-1">
+                          {SITE_CONFIG.subjects.map((subject) => (
+                            <NavLink
+                              key={subject.slug}
+                              to={`/subjects/${subject.slug}`}
+                              role="menuitem"
+                              onClick={() => {
+                                hoverOpenedRef.current = null;
+                                setOpenDropdown(null);
+                              }}
+                              className={({ isActive }) =>
+                                `block rounded-xl px-3 py-2 transition ${
+                                  isActive
+                                    ? 'bg-[#FDF8EC] text-[#071D3B]'
+                                    : 'text-[#172033] hover:bg-[#F4F7FB]'
+                                }`
+                              }
+                            >
+                              <p className="text-sm font-semibold text-[#071D3B]">{subject.title}</p>
+                              <p className="mt-0.5 text-[11px] font-medium text-[#8F620B]">
+                                {subject.paperTag}
+                              </p>
+                            </NavLink>
+                          ))}
+                        </div>
+                        <div className="mt-1.5 border-t border-[#071D3B]/10 pt-1.5">
+                          <NavLink
+                            to="/subjects"
+                            end
+                            role="menuitem"
+                            onClick={() => {
+                              hoverOpenedRef.current = null;
+                              setOpenDropdown(null);
+                            }}
+                            className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-[#071D3B] hover:bg-[#F4F7FB]"
+                          >
+                            <span>View All Subjects Directory</span>
+                            <ArrowRight className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
+                          </NavLink>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            if (item.to === '/resources') {
+              const isOpen = openDropdown === 'resources';
+              return (
+                <div
+                  key={item.to}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (!isOpen) {
+                      hoverOpenedRef.current = 'resources';
+                      setOpenDropdown('resources');
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    hoverOpenedRef.current = null;
+                    setOpenDropdown(null);
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    onClick={() => toggleDropdown('resources')}
                     className={`relative inline-flex min-h-[44px] whitespace-nowrap items-center gap-1 rounded-xl px-2 py-2 text-[13px] xl:px-2.5 xl:text-sm font-medium transition-colors ${
                       isResourcesGroupActive
                         ? 'text-[#071D3B] font-semibold'
@@ -110,7 +213,7 @@ export const Navbar: React.FC = () => {
                     <span>Resources</span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                        resourcesOpen ? 'rotate-180' : ''
+                        isOpen ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
                     />
@@ -122,7 +225,7 @@ export const Navbar: React.FC = () => {
                     )}
                   </button>
 
-                  {resourcesOpen && (
+                  {isOpen && (
                     <div className="absolute left-0 top-full z-50 w-72 pt-1.5">
                       <div
                         role="menu"
@@ -135,8 +238,8 @@ export const Navbar: React.FC = () => {
                             to={sub.to}
                             role="menuitem"
                             onClick={() => {
-                              hoverOpenedRef.current = false;
-                              setResourcesOpen(false);
+                              hoverOpenedRef.current = null;
+                              setOpenDropdown(null);
                             }}
                             className={({ isActive }) =>
                               `block rounded-xl px-3.5 py-2.5 transition ${
@@ -221,7 +324,7 @@ export const Navbar: React.FC = () => {
         >
           <nav aria-label="Mobile navigation" className="container-shell flex flex-col gap-1 py-4">
             {SITE_CONFIG.navigation
-              .filter((item) => item.to !== '/resources')
+              .filter((item) => item.to !== '/resources' && item.to !== '/subjects')
               .map((item) => (
                 <NavLink
                   key={item.to}
@@ -245,6 +348,56 @@ export const Navbar: React.FC = () => {
                   )}
                 </NavLink>
               ))}
+
+            {/* Mobile Subjects Section */}
+            <div className="mt-2 border-t border-[#071D3B]/10 pt-2">
+              <button
+                type="button"
+                aria-expanded={mobileSubjectsOpen}
+                onClick={() => setMobileSubjectsOpen((prev) => !prev)}
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-2 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[#8F620B] hover:bg-[#F4F7FB]"
+              >
+                <span>Subjects ({SITE_CONFIG.subjects.length})</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${mobileSubjectsOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {mobileSubjectsOpen && (
+                <div className="mt-1 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                  {SITE_CONFIG.subjects.map((subject) => (
+                    <NavLink
+                      key={subject.slug}
+                      to={`/subjects/${subject.slug}`}
+                      className={({ isActive }) =>
+                        `flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2 text-sm font-medium transition ${
+                          isActive
+                            ? 'bg-[#071D3B] text-[#FFFCF5] font-semibold'
+                            : 'text-[#596579] hover:bg-[#F4F7FB] hover:text-[#071D3B]'
+                        }`
+                      }
+                    >
+                      <span>{subject.title}</span>
+                    </NavLink>
+                  ))}
+                  <NavLink
+                    to="/subjects"
+                    end
+                    className={({ isActive }) =>
+                      `flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-wide transition sm:col-span-2 ${
+                        isActive
+                          ? 'bg-[#071D3B] text-[#FFFCF5]'
+                          : 'text-[#071D3B] hover:bg-[#F4F7FB]'
+                      }`
+                    }
+                  >
+                    <span>All Subjects Overview</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
+                  </NavLink>
+                </div>
+              )}
+            </div>
 
             <div className="mt-2 border-t border-[#071D3B]/10 pt-2">
               <p className="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8F620B]">
