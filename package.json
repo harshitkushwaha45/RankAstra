@@ -1,0 +1,21 @@
+{
+  "name": "rankastra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RankAstra - The Aspirant's Edge | Personalised UPSC & State PCS Mentorship Platform",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,yellow\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "seed": "npm run seed --prefix server",
+    "import:pyq": "npm run import:pyq --prefix server",
+    "import:pyq:dry": "npm run import:pyq:dry --prefix server",
+    "typecheck": "npm run typecheck --prefix server && npm run typecheck --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
