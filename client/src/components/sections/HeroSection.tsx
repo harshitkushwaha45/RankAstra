@@ -121,19 +121,27 @@ export const HeroSection: React.FC = () => {
                       aria-hidden="true"
                     />
                     <p className="mt-2.5 text-sm font-semibold text-[#071D3B]">
-                      Current Affairs Desk
+                      No Articles Published Yet
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#596579]">
-                      Recent editorial briefs and Prelims/Mains articles will appear here once
+                      Recent editorial briefs and Current Affairs articles will appear here once
                       published.
                     </p>
-                    <Link
-                      to="/current-affairs"
-                      className="mt-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#071D3B] px-4 py-2 text-xs font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950]"
-                    >
-                      <span>Open Current Affairs</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
-                    </Link>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                      <Link
+                        to="/admin/articles"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#071D3B] px-4 py-2 text-xs font-semibold text-[#FFFCF5] transition hover:bg-[#0D2950]"
+                      >
+                        <PenSquare className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
+                        <span>Add Article</span>
+                      </Link>
+                      <Link
+                        to="/current-affairs"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#071D3B]/15 bg-[#FFFCF5] px-4 py-2 text-xs font-semibold text-[#071D3B] transition hover:border-[#C9972B]"
+                      >
+                        <span>Current Affairs</span>
+                      </Link>
+                    </div>
                   </div>
                 ) : (
                   recentArticles.map((article) => (
@@ -146,11 +154,6 @@ export const HeroSection: React.FC = () => {
                         <span className="rounded bg-[#FDF8EC] px-2 py-0.5 font-semibold text-[#8F620B]">
                           {article.category}
                         </span>
-                        {article.isSample && (
-                          <span className="rounded bg-[#F4F7FB] px-1.5 py-0.5 font-medium text-[#596579]">
-                            Sample
-                          </span>
-                        )}
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="h-3 w-3" aria-hidden="true" />
                           {formatDisplayDate(article.publishedAt)}

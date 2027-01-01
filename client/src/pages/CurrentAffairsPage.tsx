@@ -193,24 +193,36 @@ export const CurrentAffairsPage: React.FC = () => {
             <div className="mt-8 rounded-2xl border border-[#071D3B]/10 bg-white p-10 text-center shadow-institutional">
               <FileText className="mx-auto h-10 w-10 text-[#8F620B]" aria-hidden="true" />
               <h2 className="mt-4 font-serif text-xl font-bold text-[#071D3B]">
-                No Matching Articles Found
+                {debouncedSearch || selectedCategory !== 'All'
+                  ? 'No Matching Articles Found'
+                  : 'No Articles Published Yet'}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-[#596579]">
-                No current affairs modules matched your active search or category filter. Clear your
-                filters to view all published modules.
+                {debouncedSearch || selectedCategory !== 'All'
+                  ? 'No current affairs modules matched your active search or category filter. Clear your filters to view all published articles.'
+                  : 'Current Affairs briefs and editorial analyses added by the RankAstra Editorial Desk will appear here automatically.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput('');
-                  setDebouncedSearch('');
-                  setSelectedCategory('All');
-                  setPage(1);
-                }}
-                className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#071D3B] px-5 py-2.5 text-sm font-semibold text-[#FFFCF5]"
-              >
-                Reset Search &amp; Filters
-              </button>
+              {debouncedSearch || selectedCategory !== 'All' ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setDebouncedSearch('');
+                    setSelectedCategory('All');
+                    setPage(1);
+                  }}
+                  className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#071D3B] px-5 py-2.5 text-sm font-semibold text-[#FFFCF5]"
+                >
+                  Reset Search &amp; Filters
+                </button>
+              ) : (
+                <Link
+                  to="/admin/articles"
+                  className="mt-5 inline-flex min-h-[44px] items-center rounded-xl bg-[#071D3B] px-5 py-2.5 text-sm font-semibold text-[#FFFCF5]"
+                >
+                  Write &amp; Publish Article
+                </Link>
+              )}
             </div>
           )}
 

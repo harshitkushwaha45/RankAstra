@@ -14,7 +14,7 @@ export const getArticles = async (req: Request, res: Response, next: NextFunctio
     const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
     const limit = Number.isFinite(limitRaw) && limitRaw > 0 && limitRaw <= 24 ? limitRaw : 6;
 
-    const filter: FilterQuery<IArticle> = { isPublished: true };
+    const filter: FilterQuery<IArticle> = { isPublished: true, isSample: { $ne: true } };
 
     if (category && category !== 'All' && (ARTICLE_CATEGORIES as readonly string[]).includes(category)) {
       filter.category = category as ArticleCategory;
@@ -34,7 +34,7 @@ export const getArticles = async (req: Request, res: Response, next: NextFunctio
         .lean(),
       Article.countDocuments(filter),
       Article.aggregate([
-        { $match: { isPublished: true } },
+        { $match: { isPublished: true, isSample: { $ne: true } } },
         { $group: { _id: '$category', count: { $sum: 1 } } },
       ]),
     ]);
@@ -65,7 +65,11 @@ export const getArticles = async (req: Request, res: Response, next: NextFunctio
 export const getArticleBySlug = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const { slug } = req.params;
-    const article = await Article.findOne({ slug, isPublished: true }).lean();
+    const article = await Article.findOne({
+      slug,
+      isPublished: true,
+      isSample: { $ne: true },
+    }).lean();
 
     if (!article) {
       throw new AppError('The requested Current Affairs article could not be found.', 404, 'ARTICLE_NOT_FOUND');
@@ -73,6 +77,7 @@ export const getArticleBySlug = async (req: Request, res: Response, next: NextFu
 
     const relatedArticles = await Article.find({
       isPublished: true,
+      isSample: { $ne: true },
       slug: { $ne: article.slug },
     })
       .sort({ publishedAt: -1 })
