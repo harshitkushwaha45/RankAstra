@@ -266,3 +266,32 @@ export interface AdminArticlePayload {
   publishedAt?: string;
   pdfUrl?: string;
 }
+
+export interface AdminEnquiryItem {
+  id: string;
+  referenceId: string;
+  submissionType: 'enquiry' | 'direct-enrollment';
+  transactionRef: string;
+  amountInr: number;
+  fullName: string;
+  email: string;
+  mobile: string;
+  targetExam: string;
+  targetAttemptYear: string;
+  preparationLevel: string;
+  preferredLanguage: string;
+  selectedPlan: PlanSlug;
+  selectedPlanName: string;
+  message: string;
+  status: 'new' | 'reviewed' | 'contacted' | 'archived';
+  createdAt: string;
+}
+
+export interface AdminEnquiriesOverview {
+  stats: {
+    paidCount: number;
+    enquiryCount: number;
+    totalCount: number;
+  };
+  enquiries: AdminEnquiryItem[];
+}

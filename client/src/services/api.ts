@@ -1,6 +1,7 @@
 import {
   AdminArticlePayload,
   AdminArticleSummary,
+  AdminEnquiriesOverview,
   ArticleData,
   EnquiryResponseData,
   MentorshipPlanData,
@@ -390,6 +391,31 @@ export const pyqApi = {
       data: { id: string; slug: string };
     }>(`/pyq/admin/articles/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+    });
+    return res.data;
+  },
+
+  async adminListEnquiries(
+    type: 'all' | 'direct-enrollment' | 'enquiry' = 'all'
+  ): Promise<AdminEnquiriesOverview> {
+    const qs = type !== 'all' ? `?type=${encodeURIComponent(type)}` : '';
+    const res = await requestJson<{
+      success: boolean;
+      data: AdminEnquiriesOverview;
+    }>(`/pyq/admin/enquiries${qs}`);
+    return res.data;
+  },
+
+  async adminUpdateEnquiryStatus(
+    id: string,
+    status: 'new' | 'reviewed' | 'contacted' | 'archived'
+  ): Promise<{ id: string; status: string }> {
+    const res = await requestJson<{
+      success: boolean;
+      data: { id: string; status: string };
+    }>(`/pyq/admin/enquiries/${encodeURIComponent(id)}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status }),
     });
     return res.data;
   },

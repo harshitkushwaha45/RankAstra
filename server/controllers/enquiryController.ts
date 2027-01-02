@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import { NextFunction, Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
-import { Enquiry } from '../models/Enquiry.js';
+import { Enquiry, EnquiryStatus } from '../models/Enquiry.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 const PLAN_LABELS: Record<'foundation' | 'edge' | 'pinnacle', string> = {
@@ -182,6 +183,99 @@ export const createEnquiry = async (req: Request, res: Response, next: NextFunct
         selectedPlan: enquiry.selectedPlan,
         selectedPlanName: enquiry.selectedPlanName,
         submittedAt: enquiry.createdAt,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const adminListEnquiries = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const typeFilter =
+      req.query.type === 'direct-enrollment' || req.query.type === 'enquiry'
+        ? req.query.type
+        : 'all';
+
+    const filter = typeFilter === 'all' ? {} : { submissionType: typeFilter };
+
+    const [items, paidCount, enquiryCount] = await Promise.all([
+      Enquiry.find(filter).sort({ createdAt: -1 }).limit(200).lean(),
+      Enquiry.countDocuments({ submissionType: 'direct-enrollment' }),
+      Enquiry.countDocuments({ submissionType: 'enquiry' }),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        stats: {
+          paidCount,
+          enquiryCount,
+          totalCount: paidCount + enquiryCount,
+        },
+        enquiries: items.map((doc) => ({
+          id: doc._id.toString(),
+          referenceId: doc._id.toString().slice(-8).toUpperCase(),
+          submissionType: doc.submissionType,
+          transactionRef: doc.transactionRef || '',
+          amountInr: doc.amountInr || 0,
+          fullName: doc.fullName,
+          email: doc.email,
+          mobile: doc.mobile,
+          targetExam: doc.targetExam,
+          targetAttemptYear: doc.targetAttemptYear,
+          preparationLevel: doc.preparationLevel,
+          preferredLanguage: doc.preferredLanguage,
+          selectedPlan: doc.selectedPlan,
+          selectedPlanName: doc.selectedPlanName,
+          message: doc.message || '',
+          status: doc.status,
+          createdAt: doc.createdAt,
+        })),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateEnquiryStatusSchema = z.object({
+  status: z.enum(['new', 'reviewed', 'contacted', 'archived']),
+});
+
+export const adminUpdateEnquiryStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const id = String(req.params.id || '').trim();
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new AppError('Invalid enquiry identifier.', 400, 'INVALID_ENQUIRY_ID');
+    }
+
+    const { status } = updateEnquiryStatusSchema.parse(req.body);
+    const updated = await Enquiry.findByIdAndUpdate(
+      id,
+      { $set: { status: status as EnquiryStatus } },
+      { new: true }
+    ).lean();
+
+    if (!updated) {
+      throw new AppError('Enquiry record not found.', 404, 'ENQUIRY_NOT_FOUND');
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: updated._id.toString(),
+        status: updated.status,
       },
     });
   } catch (error) {

@@ -24,6 +24,10 @@ import {
   adminDeleteArticle,
   adminListArticles,
 } from '../controllers/articleController.js';
+import {
+  adminListEnquiries,
+  adminUpdateEnquiryStatus,
+} from '../controllers/enquiryController.js';
 import { requirePyqAdmin, requirePyqSession } from '../middleware/pyqAuth.js';
 import { pyqAuthRateLimiter } from '../middleware/rateLimiter.js';
 
@@ -63,5 +67,9 @@ router.post('/admin/registrations/:id/revoke', requirePyqAdmin, adminRevokeRegis
 router.get('/admin/articles', requirePyqAdmin, adminListArticles);
 router.post('/admin/articles', requirePyqAdmin, adminCreateArticle);
 router.delete('/admin/articles/:id', requirePyqAdmin, adminDeleteArticle);
+
+// Protected mentorship direct enrollments & enquiry desk
+router.get('/admin/enquiries', requirePyqAdmin, adminListEnquiries);
+router.post('/admin/enquiries/:id/status', requirePyqAdmin, adminUpdateEnquiryStatus);
 
 export default router;

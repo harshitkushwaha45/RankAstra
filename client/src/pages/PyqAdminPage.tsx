@@ -16,13 +16,19 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
+  Users,
   XCircle,
 } from 'lucide-react';
 import { PYQ_ROUTES } from '@/data/catalogueConfig';
 import { SITE_CONFIG } from '@/data/siteConfig';
 import { ApiRequestError, pyqApi } from '@/services/api';
-import { AdminArticleSummary, ArticleCategory, PyqAdminOverview } from '@/types';
-import { formatDisplayDate } from '@/utils/formatters';
+import {
+  AdminArticleSummary,
+  AdminEnquiriesOverview,
+  ArticleCategory,
+  PyqAdminOverview,
+} from '@/types';
+import { formatDisplayDate, formatInr } from '@/utils/formatters';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { RankAstraLogo } from '@/components/common/RankAstraLogo';
 
@@ -31,7 +37,7 @@ const ADMIN_ARTICLE_CATEGORIES = SITE_CONFIG.articleCategories.filter(
 );
 
 interface PyqAdminPageProps {
-  defaultTab?: 'pyq' | 'articles';
+  defaultTab?: 'pyq' | 'articles' | 'mentorship';
 }
 
 export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }) => {
@@ -39,13 +45,13 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
     title:
       defaultTab === 'articles'
         ? 'Editorial & Article Publishing Desk — RankAstra'
-        : 'RankAstra Operator Console — PYQ & Articles',
+        : 'RankAstra Operator Console — PYQ, Mentorship & Articles',
     description:
-      'Protected RankAstra operator console to publish Current Affairs articles and verify PYQ registrations.',
+      'Protected RankAstra operator console to verify PYQ & Mentorship payments and publish Current Affairs articles.',
     canonicalPath: defaultTab === 'articles' ? '/admin/articles' : PYQ_ROUTES.admin,
   });
 
-  const [activeTab, setActiveTab] = useState<'pyq' | 'articles'>(defaultTab);
+  const [activeTab, setActiveTab] = useState<'pyq' | 'articles' | 'mentorship'>(defaultTab);
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminKey, setAdminKey] = useState('');
@@ -78,6 +84,13 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
   const [articleTags, setArticleTags] = useState('');
   const [articleAuthor, setArticleAuthor] = useState(SITE_CONFIG.founder.name);
   const [articleDate, setArticleDate] = useState(() => new Date().toISOString().slice(0, 10));
+
+  // Mentorship & Enquiries state
+  const [enquiriesFilter, setEnquiriesFilter] = useState<'all' | 'direct-enrollment' | 'enquiry'>('all');
+  const [enquiriesOverview, setEnquiriesOverview] = useState<AdminEnquiriesOverview | null>(null);
+  const [loadingEnquiries, setLoadingEnquiries] = useState(false);
+  const [enquiryError, setEnquiryError] = useState<string | null>(null);
+  const [busyEnquiryId, setBusyEnquiryId] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveTab(defaultTab);
@@ -129,6 +142,23 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
     }
   }, []);
 
+  const fetchEnquiries = useCallback(async (typeFilter = enquiriesFilter) => {
+    setLoadingEnquiries(true);
+    setEnquiryError(null);
+    try {
+      const data = await pyqApi.adminListEnquiries(typeFilter);
+      setEnquiriesOverview(data);
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.status === 401) {
+        setAuthenticated(false);
+      } else {
+        setEnquiryError(err instanceof ApiRequestError ? err.message : 'Unable to fetch enquiries.');
+      }
+    } finally {
+      setLoadingEnquiries(false);
+    }
+  }, [enquiriesFilter]);
+
   useEffect(() => {
     let active = true;
     pyqApi
@@ -139,6 +169,7 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
         if (res.authenticated) {
           void fetchOverview(statusFilter);
           void fetchArticles();
+          void fetchEnquiries(enquiriesFilter);
         }
       })
       .catch(() => {
@@ -151,7 +182,7 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
     return () => {
       active = false;
     };
-  }, [fetchOverview, fetchArticles, statusFilter]);
+  }, [fetchOverview, fetchArticles, fetchEnquiries, statusFilter, enquiriesFilter]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +193,11 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
       if (res.authenticated) {
         setAuthenticated(true);
         setAdminKey('');
-        await Promise.all([fetchOverview(statusFilter), fetchArticles()]);
+        await Promise.all([
+          fetchOverview(statusFilter),
+          fetchArticles(),
+          fetchEnquiries(enquiriesFilter),
+        ]);
       }
     } catch (err) {
       setLoginError(err instanceof ApiRequestError ? err.message : 'Invalid admin key.');
@@ -176,8 +211,25 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
     setAuthenticated(false);
     setOverview(null);
     setArticlesList([]);
+    setEnquiriesOverview(null);
     setIssuedResult(null);
     setPublishedArticleBanner(null);
+  };
+
+  const handleEnquiryStatus = async (
+    id: string,
+    status: 'new' | 'reviewed' | 'contacted' | 'archived'
+  ) => {
+    setBusyEnquiryId(id);
+    setEnquiryError(null);
+    try {
+      await pyqApi.adminUpdateEnquiryStatus(id, status);
+      await fetchEnquiries(enquiriesFilter);
+    } catch (err) {
+      setEnquiryError(err instanceof ApiRequestError ? err.message : 'Unable to update status.');
+    } finally {
+      setBusyEnquiryId(null);
+    }
   };
 
   const handlePublishArticle = async (e: React.FormEvent) => {
@@ -360,6 +412,8 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
             <h1 className="font-serif text-2xl font-bold">
               {activeTab === 'articles'
                 ? 'Current Affairs & Editorial Publishing Desk'
+                : activeTab === 'mentorship'
+                ? 'Mentorship Direct Payments & Enquiries'
                 : 'PYQ Manual Payment Verification & Codes'}
             </h1>
           </div>
@@ -370,6 +424,7 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
               onClick={() => {
                 void fetchOverview(statusFilter);
                 void fetchArticles();
+                void fetchEnquiries(enquiriesFilter);
               }}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#FFFCF5]/25 px-3.5 py-2 text-xs font-semibold text-[#FFFCF5] hover:border-[#C9972B]"
             >
@@ -391,6 +446,34 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            onClick={() => setActiveTab('pyq')}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'pyq'
+                ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
+                : 'border-[#071D3B]/15 bg-white text-[#071D3B] hover:border-[#C9972B]'
+            }`}
+          >
+            <KeyRound className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
+            <span>PYQ Registrations &amp; Codes</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('mentorship')}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              activeTab === 'mentorship'
+                ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
+                : 'border-[#071D3B]/15 bg-white text-[#071D3B] hover:border-[#C9972B]'
+            }`}
+          >
+            <Users className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
+            <span>
+              Mentorship &amp; Enquiries ({enquiriesOverview?.stats.paidCount ?? 0} Paid)
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('articles')}
             className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
               activeTab === 'articles'
@@ -401,22 +484,190 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
             <PenSquare className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
             <span>Write &amp; Manage Articles ({articlesList.length})</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('pyq')}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-              activeTab === 'pyq'
-                ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
-                : 'border-[#071D3B]/15 bg-white text-[#071D3B] hover:border-[#C9972B]'
-            }`}
-          >
-            <KeyRound className="h-4 w-4 text-[#C9972B]" aria-hidden="true" />
-            <span>PYQ Registrations</span>
-          </button>
         </div>
 
-        {activeTab === 'articles' ? (
+        {activeTab === 'mentorship' ? (
+          <div className="space-y-6">
+            {enquiriesOverview && (
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-2xl border border-[#071D3B]/10 bg-white p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#596579]">
+                    Paid Mentorship (UTR)
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-bold text-[#071D3B]">
+                    {enquiriesOverview.stats.paidCount}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#071D3B]/10 bg-white p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#596579]">
+                    General Enquiries
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-bold text-[#071D3B]">
+                    {enquiriesOverview.stats.enquiryCount}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#071D3B]/10 bg-white p-4 shadow-sm">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#596579]">
+                    Total Records
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-bold text-[#071D3B]">
+                    {enquiriesOverview.stats.totalCount}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'all', label: 'All Submissions' },
+                  { id: 'direct-enrollment', label: 'Paid Enrollments (UTR)' },
+                  { id: 'enquiry', label: 'Contact Enquiries' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setEnquiriesFilter(tab.id)}
+                  className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold ${
+                    enquiriesFilter === tab.id
+                      ? 'border-[#071D3B] bg-[#071D3B] text-[#FFFCF5]'
+                      : 'border-[#071D3B]/12 bg-white text-[#071D3B]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {enquiryError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+                {enquiryError}
+              </div>
+            )}
+
+            <div className="overflow-hidden rounded-[20px] border border-[#071D3B]/12 bg-white shadow-institutional">
+              {loadingEnquiries && !enquiriesOverview ? (
+                <div className="p-8 text-center text-sm text-[#596579]">
+                  Loading mentorship enrollments...
+                </div>
+              ) : !enquiriesOverview || enquiriesOverview.enquiries.length === 0 ? (
+                <div className="p-8 text-center text-sm text-[#596579]">
+                  No mentorship enrollments or enquiries found for this filter.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#071D3B]/10">
+                  {enquiriesOverview.enquiries.map((item) => {
+                    const isPaid = item.submissionType === 'direct-enrollment';
+                    const digits = item.mobile.replace(/\D/g, '');
+                    const phoneWa =
+                      digits.length === 10 ? `91${digits}` : digits.length >= 11 ? digits : '';
+                    const waReplyText = encodeURIComponent(
+                      `Hello ${item.fullName}, we have received your RankAstra Mentorship ${
+                        isPaid
+                          ? `enrollment payment (${formatInr(item.amountInr)}, UTR: ${item.transactionRef})`
+                          : 'enquiry'
+                      } for ${item.selectedPlanName} (Ref: RA-${item.referenceId}). Please share your convenient slot for the diagnostic onboarding session.`
+                    );
+                    const isBusy = busyEnquiryId === item.id;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-[#071D3B]">
+                              RA-{item.referenceId}
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
+                                isPaid
+                                  ? 'bg-[#FDF8EC] text-[#8F620B] border border-[#C9972B]/40'
+                                  : 'bg-[#F4F7FB] text-[#596579]'
+                              }`}
+                            >
+                              {isPaid ? `Paid ${formatInr(item.amountInr)}` : 'Enquiry'}
+                            </span>
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
+                                item.status === 'contacted'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : item.status === 'reviewed'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          </div>
+
+                          <p className="text-sm font-semibold text-[#172033]">
+                            {item.fullName} &bull; <span className="font-normal">{item.mobile}</span>{' '}
+                            &bull; <span className="font-normal text-[#596579]">{item.email}</span>
+                          </p>
+
+                          <p className="text-xs text-[#596579]">
+                            Plan: <strong className="text-[#071D3B]">{item.selectedPlanName}</strong>
+                            {item.transactionRef ? (
+                              <>
+                                {' '}
+                                &bull; UTR:{' '}
+                                <strong className="font-mono text-[#071D3B]">
+                                  {item.transactionRef}
+                                </strong>
+                              </>
+                            ) : null}
+                            {' '}
+                            &bull; {item.targetExam} ({item.targetAttemptYear}) ·{' '}
+                            {item.preparationLevel} · {item.preferredLanguage}
+                          </p>
+
+                          {item.message && (
+                            <p className="mt-1 text-xs italic text-[#596579]">
+                              &ldquo;{item.message}&rdquo;
+                            </p>
+                          )}
+
+                          <p className="text-[11px] text-[#596579]">
+                            Submitted: {new Date(item.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          {phoneWa && (
+                            <a
+                              href={`https://wa.me/${phoneWa}?text=${waReplyText}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#071D3B] px-3.5 py-1.5 text-xs font-semibold text-[#FFFCF5]"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5 text-[#C9972B]" aria-hidden="true" />
+                              <span>WhatsApp Student</span>
+                            </a>
+                          )}
+
+                          {item.status !== 'contacted' && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handleEnquiryStatus(item.id, 'contacted')}
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 disabled:opacity-50"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Mark Contacted</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : activeTab === 'articles' ? (
           <div className="space-y-6">
             {publishedArticleBanner && (
               <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#C9972B] bg-white p-5 shadow-goldring sm:flex-row sm:items-center sm:justify-between">
