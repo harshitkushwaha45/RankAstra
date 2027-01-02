@@ -377,7 +377,7 @@ export const loginPyqAccess = async (
   try {
     setPrivateNoStore(res);
     const { code } = pyqLoginSchema.parse(req.body);
-    const digest = sha256Hex(code.trim());
+    const digest = sha256Hex(code.trim().toUpperCase());
 
     const registration = await PyqRegistration.findOne({
       accessCodeDigest: digest,

@@ -195,9 +195,12 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               )}
             </p>
             <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#C9972B]/35 bg-white px-4 py-2 text-xs font-medium text-[#071D3B]">
-              <span>Reference ID:</span>
+              <span>{isPaidEnrollment ? 'Enrollment ID:' : 'Enquiry Ticket ID:'}</span>
               <span className="font-mono font-bold tracking-wider text-[#8F620B]">
-                RA-{submittedData.referenceId}
+                {isPaidEnrollment ? 'MEN' : 'ENQ'}-{submittedData.referenceId}
+              </span>
+              <span className="text-[11px] text-[#596579]">
+                (Mentorship reference only)
               </span>
             </div>
 

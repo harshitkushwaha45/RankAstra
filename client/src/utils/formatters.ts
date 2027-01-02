@@ -37,10 +37,10 @@ export const buildWhatsappMessage = (context: WhatsappContext = { type: 'general
     case 'mentorship':
       if (context.planLabel && context.referenceId && context.transactionRef) {
         const amtText = context.amountInr ? ` (₹${context.amountInr.toLocaleString('en-IN')})` : '';
-        return `Hello RankAstra, I have completed UPI payment${amtText} (UTR: ${context.transactionRef}) to join ${context.planLabel} (Enrollment Ref: RA-${context.referenceId}). Please confirm my 1-on-1 mentorship onboarding schedule.`;
+        return `Hello RankAstra, I have completed UPI payment${amtText} (UTR: ${context.transactionRef}) to join ${context.planLabel} (Enrollment Ref: MEN-${context.referenceId}). Please confirm my 1-on-1 mentorship onboarding schedule.`;
       }
       if (context.planLabel && context.referenceId) {
-        return `Hello RankAstra, I have submitted my mentorship enquiry for ${context.planLabel} (Reference ID: RA-${context.referenceId}). Please share the next diagnostic onboarding steps.`;
+        return `Hello RankAstra, I have submitted my mentorship enquiry for ${context.planLabel} (Enquiry ID: ENQ-${context.referenceId}). Please share the next diagnostic onboarding steps.`;
       }
       if (context.planLabel) {
         return `Hello RankAstra Team, I would like to enquire about the ${context.planLabel} mentorship program for my UPSC/State PCS preparation.`;

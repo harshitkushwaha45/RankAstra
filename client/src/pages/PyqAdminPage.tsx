@@ -567,7 +567,7 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
                         isPaid
                           ? `enrollment payment (${formatInr(item.amountInr)}, UTR: ${item.transactionRef})`
                           : 'enquiry'
-                      } for ${item.selectedPlanName} (Ref: RA-${item.referenceId}). Please share your convenient slot for the diagnostic onboarding session.`
+                      } for ${item.selectedPlanName} (Ref: ${isPaid ? 'MEN' : 'ENQ'}-${item.referenceId}). Please share your convenient slot for the diagnostic onboarding session.`
                     );
                     const isBusy = busyEnquiryId === item.id;
 
@@ -579,7 +579,7 @@ export const PyqAdminPage: React.FC<PyqAdminPageProps> = ({ defaultTab = 'pyq' }
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-xs font-bold text-[#071D3B]">
-                              RA-{item.referenceId}
+                              {isPaid ? 'MEN' : 'ENQ'}-{item.referenceId}
                             </span>
                             <span
                               className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase ${
